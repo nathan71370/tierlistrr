@@ -27,6 +27,10 @@ export type StoredTokens = {
 export type ProviderSessionDeps = {
   loadAccount(userId: string): Promise<ProviderAccount | null>;
   saveTokens(accountId: string, tokens: StoredTokens): Promise<void>;
+  /** Forget the provider's tokens: that provider session is over. */
+  clearTokens(accountId: string): Promise<void>;
+  /** The provider is the only way in: a session it never opened is not valid. */
+  required: boolean;
   refresh(refreshToken: string): Promise<RefreshOutcome>;
   now(): number;
 };
@@ -34,38 +38,42 @@ export type ProviderSessionDeps = {
 /** `unknown`: the provider could not be asked — not a reason to sign anyone out. */
 export type ProviderSessionState = "ok" | "ended" | "unknown";
 
-// One renewal at a time per account: a page load fires several requests, and
-// they must not all spend the same refresh token.
+// One check at a time per person: a page load fires several requests, and
+// they must not all spend the same refresh token. The account is read inside,
+// so a request arriving just after a renewal sees the new tokens.
 const inFlight = new Map<string, Promise<ProviderSessionState>>();
 
-export async function checkProviderSession(
-  userId: string,
-  deps: ProviderSessionDeps,
-): Promise<ProviderSessionState> {
-  const account = await deps.loadAccount(userId);
-  if (!account || account.accessTokenExpiresAt === null) return "ok";
-  if (account.accessTokenExpiresAt > deps.now()) return "ok";
-  const refreshToken = account.refreshToken;
-  if (!refreshToken) return "ended";
-
-  const pending = inFlight.get(account.id);
+export function checkProviderSession(userId: string, deps: ProviderSessionDeps): Promise<ProviderSessionState> {
+  const pending = inFlight.get(userId);
   if (pending) return pending;
+  const check = run(userId, deps).finally(() => inFlight.delete(userId));
+  inFlight.set(userId, check);
+  return check;
+}
 
-  const renewal = (async (): Promise<ProviderSessionState> => {
-    const outcome = await deps.refresh(refreshToken);
-    if (outcome.kind === "refused") return "ended";
-    if (outcome.kind === "unreachable") return "unknown";
-    await deps.saveTokens(account.id, {
-      accessToken: outcome.accessToken,
-      refreshToken: outcome.refreshToken ?? refreshToken,
-      idToken: outcome.idToken,
-      accessTokenExpiresAt: deps.now() + outcome.expiresInSeconds * 1000,
-    });
-    return "ok";
-  })().finally(() => inFlight.delete(account.id));
+async function run(userId: string, deps: ProviderSessionDeps): Promise<ProviderSessionState> {
+  const account = await deps.loadAccount(userId);
+  if (!account) return deps.required ? "ended" : "ok";
+  if (account.accessTokenExpiresAt === null) return "ok";
+  if (account.accessTokenExpiresAt > deps.now()) return "ok";
 
-  inFlight.set(account.id, renewal);
-  return renewal;
+  const outcome: RefreshOutcome = account.refreshToken
+    ? await deps.refresh(account.refreshToken)
+    : { kind: "refused" };
+  if (outcome.kind === "unreachable") return "unknown";
+  if (outcome.kind === "refused") {
+    // Without this, the dead tokens would end every later session of this
+    // person, including one opened with an emailed code.
+    await deps.clearTokens(account.id);
+    return "ended";
+  }
+  await deps.saveTokens(account.id, {
+    accessToken: outcome.accessToken,
+    refreshToken: outcome.refreshToken ?? account.refreshToken!,
+    idToken: outcome.idToken,
+    accessTokenExpiresAt: deps.now() + outcome.expiresInSeconds * 1000,
+  });
+  return "ok";
 }
 
 type FetchFn = (url: string, init: RequestInit) => Promise<Response>;

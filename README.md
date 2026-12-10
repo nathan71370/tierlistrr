@@ -179,7 +179,8 @@ code. Two optional switches:
 
 - `OIDC_ONLY=true` — the emailed code disappears: the "Sign in" button goes
   straight to the provider, and names are managed there (no in-app rename).
-  SMTP is no longer needed.
+  SMTP is no longer needed, and sessions opened earlier with an emailed code
+  end.
 - `OIDC_AUTO_SIGN_IN=true` — when a visitor arrives, the app asks the provider
   once, without showing anything (`prompt=none`), whether it already knows
   them; if so they are signed in without a click, otherwise they simply stay
@@ -205,6 +206,8 @@ How it behaves:
 - **Sign-out** also signs out at the provider when it advertises an
   `end_session_endpoint`, then comes back to the app.
 - The name, picture and email come from the provider at each sign-in.
+- An account is only created for an address the provider presents as verified
+  (`email_verified`).
 
 ### AI images (optional)
 

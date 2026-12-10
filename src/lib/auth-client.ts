@@ -34,6 +34,8 @@ export async function signInWithProvider(): Promise<boolean> {
 export async function trySilentSignIn(): Promise<void> {
   if (hasCookie(AUTO_TRIED_COOKIE)) return;
   setCookie(AUTO_TRIED_COOKIE, "1", 600);
+  // Cookies refused by the browser: no way to remember the attempt, so no attempt.
+  if (!hasCookie(AUTO_TRIED_COOKIE)) return;
   setCookie(AUTO_BACK_COOKIE, here(), 60);
   await authClient.signIn.oauth2({
     providerId: "oidc",

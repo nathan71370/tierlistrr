@@ -7,6 +7,14 @@ import { auth, oidc } from "@/lib/auth";
 import { getDiscovery } from "@/lib/oidc/discovery";
 import { checkProviderSession, refreshWithProvider } from "@/lib/oidc/provider-session";
 
+/** Forget what the provider gave for this account (its session there is over). */
+export async function clearProviderTokens(accountId: string): Promise<void> {
+  await db
+    .update(account)
+    .set({ accessToken: null, refreshToken: null, idToken: null, accessTokenExpiresAt: null, updatedAt: new Date() })
+    .where(eq(account.id, accountId));
+}
+
 /**
  * The signed-in person, or null. Use this instead of `auth.api.getSession`:
  * for someone who came through the OIDC provider it also checks, once the
@@ -20,6 +28,8 @@ export const getCurrentSession = cache(async () => {
 
   const state = await checkProviderSession(current.user.id, {
     now: () => Date.now(),
+    required: config.only,
+    clearTokens: (accountId) => clearProviderTokens(accountId),
     async loadAccount(userId) {
       const [row] = await db
         .select({

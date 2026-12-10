@@ -11,14 +11,17 @@ const NOW = 1_800_000_000_000;
 function setup(account: ProviderAccount | null, outcome?: RefreshOutcome) {
   const refresh = vi.fn(async () => outcome ?? ({ kind: "unreachable" } as RefreshOutcome));
   const saveTokens = vi.fn(async () => {});
-  const check = () =>
-    checkProviderSession("u1", {
+  const clearTokens = vi.fn(async () => {});
+  const check = (required = false) =>
+    checkProviderSession(`u-${Math.random()}`, {
       loadAccount: async () => account,
       saveTokens,
+      clearTokens,
       refresh,
       now: () => NOW,
+      required,
     });
-  return { check, refresh, saveTokens };
+  return { check, refresh, saveTokens, clearTokens };
 }
 
 describe("checkProviderSession", () => {
@@ -26,6 +29,20 @@ describe("checkProviderSession", () => {
     const { check, refresh } = setup(null);
     expect(await check()).toBe("ok");
     expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("ends a session opened another way when the provider is the only way in", async () => {
+    const { check } = setup(null);
+    expect(await check(true)).toBe("ended");
+  });
+
+  it("forgets the tokens of a refused session, so a later sign-in by emailed code is left alone", async () => {
+    const { check, clearTokens } = setup(
+      { id: "a1", refreshToken: "r1", accessTokenExpiresAt: NOW - 1 },
+      { kind: "refused" },
+    );
+    await check();
+    expect(clearTokens).toHaveBeenCalledWith("a1");
   });
 
   it("does not call the provider while the access token is still valid", async () => {
@@ -91,8 +108,10 @@ describe("checkProviderSession", () => {
     const deps = {
       loadAccount: async () => ({ id: "shared", refreshToken: "r1", accessTokenExpiresAt: NOW - 1 }),
       saveTokens: vi.fn(async () => {}),
+      clearTokens: vi.fn(async () => {}),
       refresh,
       now: () => NOW,
+      required: false,
     };
     const both = Promise.all([checkProviderSession("u1", deps), checkProviderSession("u1", deps)]);
     await vi.waitFor(() => expect(refresh).toHaveBeenCalled());
@@ -121,6 +140,7 @@ describe("refreshWithProvider", () => {
     expect(init.method).toBe("POST");
     expect(init.redirect).toBe("error");
     expect(String(init.body)).toBe("grant_type=refresh_token&refresh_token=r1");
+    expect(init.signal).toBeInstanceOf(AbortSignal);
     expect(new Headers(init.headers).get("authorization")).toBe(
       `Basic ${Buffer.from("tier%20list:s%3Acret").toString("base64")}`,
     );

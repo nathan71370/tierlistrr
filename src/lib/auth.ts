@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { sendOtpEmail } from "@/lib/email";
 import { isEmailAllowed } from "@/lib/access";
 import { readOidcConfig } from "@/lib/oidc/config";
+import { profileName, signUpRefusal } from "@/lib/oidc/flow";
 
 if (process.env.NODE_ENV === "production" && !process.env.BETTER_AUTH_SECRET) {
   console.warn(
@@ -48,6 +49,10 @@ const oidcSignIn = oidc
           clientSecret: oidc.clientSecret,
           scopes: oidc.scopes,
           pkce: true,
+          // Same client authentication as our own refresh calls.
+          authentication: "basic",
+          // Not every provider sends `name`.
+          mapProfileToUser: (profile) => ({ name: profileName(profile) }),
           // The provider owns the profile: a name changed there follows here.
           overrideUserInfo: true,
           // A silent attempt (OIDC_AUTO_SIGN_IN) must never show a page.
@@ -70,9 +75,8 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (user) => {
-          if (!(await isEmailAllowed(user.email))) {
-            throw new APIError("FORBIDDEN", { message: "EMAIL_NOT_ALLOWED" });
-          }
+          const refusal = await signUpRefusal(user, isEmailAllowed);
+          if (refusal) throw new APIError("FORBIDDEN", { message: refusal });
           return { data: user };
         },
       },

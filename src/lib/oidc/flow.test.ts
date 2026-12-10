@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { endSessionUrl, signInErrorOutcome } from "./flow";
+import { endSessionUrl, profileName, signInErrorOutcome, signUpRefusal } from "./flow";
 
 describe("endSessionUrl", () => {
   it("sends the person to the provider's sign-out with a way back", () => {
@@ -45,6 +45,8 @@ describe("signInErrorOutcome", () => {
     expect(signInErrorOutcome("login_required", "//evil.example")).toEqual({ kind: "back", to: "/" });
     expect(signInErrorOutcome("login_required", "https://evil.example")).toEqual({ kind: "back", to: "/" });
     expect(signInErrorOutcome("login_required", "/\\evil.example")).toEqual({ kind: "back", to: "/" });
+    expect(signInErrorOutcome("login_required", "/\t/evil.example")).toEqual({ kind: "back", to: "/" });
+    expect(signInErrorOutcome("login_required", "/%2Fevil.example%")).toEqual({ kind: "back", to: "/%2Fevil.example%" });
   });
 
   it("names the usual reasons", () => {
@@ -53,5 +55,34 @@ describe("signInErrorOutcome", () => {
     expect(signInErrorOutcome("account_not_linked", undefined)).toEqual({ kind: "show", message: "notLinked" });
     expect(signInErrorOutcome("email_not_found", undefined)).toEqual({ kind: "show", message: "noEmail" });
     expect(signInErrorOutcome(undefined, undefined)).toEqual({ kind: "show", message: "generic" });
+  });
+});
+
+describe("signUpRefusal", () => {
+  const allowed = async () => true;
+
+  it("lets in a verified address that is allowed", async () => {
+    expect(await signUpRefusal({ email: "a@example.com", emailVerified: true }, allowed)).toBeNull();
+  });
+
+  it("refuses an address the provider does not vouch for: it could be someone else's", async () => {
+    expect(await signUpRefusal({ email: "a@example.com", emailVerified: false }, allowed)).toBe("EMAIL_NOT_VERIFIED");
+    expect(await signUpRefusal({ email: "a@example.com" }, allowed)).toBe("EMAIL_NOT_VERIFIED");
+  });
+
+  it("still applies the allowlist", async () => {
+    expect(await signUpRefusal({ email: "a@example.com", emailVerified: true }, async () => false)).toBe(
+      "EMAIL_NOT_ALLOWED",
+    );
+  });
+});
+
+describe("profileName", () => {
+  it("takes the first name-like claim the provider gives", () => {
+    expect(profileName({ name: " Ada ", preferred_username: "ada" })).toBe("Ada");
+    expect(profileName({ preferred_username: "ada" })).toBe("ada");
+    expect(profileName({ nickname: "ad", email: "ada@example.com" })).toBe("ad");
+    expect(profileName({ name: "", email: "ada@example.com" })).toBe("ada");
+    expect(profileName({ name: 42 })).toBe("");
   });
 });

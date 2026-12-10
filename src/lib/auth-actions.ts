@@ -8,6 +8,7 @@ import { isEmailAllowed } from "@/lib/access";
 import { auth, oidc } from "@/lib/auth";
 import { getDiscovery } from "@/lib/oidc/discovery";
 import { endSessionUrl } from "@/lib/oidc/flow";
+import { clearProviderTokens } from "@/lib/session";
 
 // Lightweight check so the sign-in UI can reject a non-allowlisted email
 // immediately. Real enforcement still lives in the auth server (OTP send +
@@ -27,11 +28,15 @@ export async function providerSignOutUrl(): Promise<string | null> {
   const session = await auth.api.getSession({ headers: requestHeaders });
   if (!session) return null;
   const [row] = await db
-    .select({ idToken: account.idToken })
+    .select({ id: account.id, idToken: account.idToken, refreshToken: account.refreshToken })
     .from(account)
     .where(and(eq(account.userId, session.user.id), eq(account.providerId, oidc.providerId)))
     .limit(1);
-  if (!row) return null;
+  // No tokens: this session was not opened through the provider.
+  if (!row || (!row.idToken && !row.refreshToken)) return null;
+  // The provider session ends with this sign-out; its tokens must not be
+  // checked again if the person comes back another way.
+  await clearProviderTokens(row.id);
   const discovery = await getDiscovery(oidc);
   if (!discovery?.endSessionEndpoint) return null;
 

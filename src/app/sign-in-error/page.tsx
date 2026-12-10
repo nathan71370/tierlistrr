@@ -17,7 +17,7 @@ export default async function SignInError({
   const sp = await searchParams;
   const error = typeof sp.error === "string" ? sp.error : undefined;
   const silentFrom = (await cookies()).get(AUTO_BACK_COOKIE)?.value;
-  const outcome = signInErrorOutcome(error, silentFrom ? decodeURIComponent(silentFrom) : undefined);
+  const outcome = signInErrorOutcome(error, silentFrom || undefined);
   if (outcome.kind === "back") redirect(outcome.to);
 
   const t = await getTranslations("signInError");

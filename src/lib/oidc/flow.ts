@@ -40,7 +40,9 @@ const MESSAGES: Record<string, SignInErrorMessage> = {
   email_not_found: "noEmail",
 };
 
-const isLocalPath = (path: string) => /^\/(?![/\\])/.test(path);
+// A path of this site: one leading slash, and no control character (browsers
+// drop tabs and line breaks, which would turn "/\t/host" into "//host").
+const isLocalPath = (path: string) => /^\/(?![/\\])/.test(path) && !/[\u0000-\u001f\u007f]/.test(path);
 
 /**
  * `silentFrom` is the page a silent attempt left from, if one is under way:
@@ -51,4 +53,29 @@ export function signInErrorOutcome(error: string | undefined, silentFrom: string
     return { kind: "back", to: isLocalPath(silentFrom) ? silentFrom : "/" };
   }
   return { kind: "show", message: (error && MESSAGES[error]) || "generic" };
+}
+
+/**
+ * Why a new account may not be created, or null. An account is created under
+ * an email address, and the emailed code later signs in whoever holds that
+ * address: so the address must be proven (the emailed code proves it; an OIDC
+ * provider must say `email_verified`), or someone could sit in an account
+ * before its rightful owner arrives.
+ */
+export async function signUpRefusal(
+  user: { email: string; emailVerified?: boolean },
+  isEmailAllowed: (email: string) => Promise<boolean>,
+): Promise<"EMAIL_NOT_VERIFIED" | "EMAIL_NOT_ALLOWED" | null> {
+  if (user.emailVerified !== true) return "EMAIL_NOT_VERIFIED";
+  if (!(await isEmailAllowed(user.email))) return "EMAIL_NOT_ALLOWED";
+  return null;
+}
+
+/** A display name from whatever the provider gives; never required. */
+export function profileName(profile: Record<string, unknown>): string {
+  for (const key of ["name", "preferred_username", "nickname"]) {
+    const value = profile[key];
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return typeof profile.email === "string" ? profile.email.split("@")[0] : "";
 }
