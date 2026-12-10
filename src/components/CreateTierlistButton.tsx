@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 import { createTierlist } from "@/lib/actions";
 import { useSession } from "@/lib/auth-client";
-import { SignInModal } from "./auth/SignInModal";
+import { SignInModal, useBeginSignIn } from "./auth/SignInModal";
 import { Modal } from "./ui/Modal";
 import { Button, buttonClasses } from "./ui/Button";
 import { Label, Input, Textarea } from "./ui/Field";
@@ -34,9 +34,11 @@ export function CreateTierlistButton({
   const [open, setOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
 
+  const beginSignIn = useBeginSignIn(() => setSignInOpen(true));
+
   function onClick() {
     if (data?.user) setOpen(true);
-    else setSignInOpen(true);
+    else beginSignIn();
   }
 
   return (

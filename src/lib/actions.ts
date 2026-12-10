@@ -1,14 +1,13 @@
 "use server";
 
 import { nanoid } from "nanoid";
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { db } from "@/db";
 import { tierlists, tiers, items, placements } from "@/db/schema";
-import { auth } from "@/lib/auth";
+import { getCurrentSession } from "@/lib/session";
 
 const et = () => getTranslations("errors");
 import { slugify } from "@/lib/slug";
@@ -18,7 +17,7 @@ import { saveImageFile, removeImage } from "@/lib/images";
 import { enqueueImage } from "@/lib/imageQueue";
 
 async function requireUser() {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getCurrentSession();
   if (!session?.user) throw new Error((await et())("signInRequired"));
   return session.user;
 }

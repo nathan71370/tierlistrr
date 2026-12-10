@@ -6,7 +6,8 @@
 #   TIERLISTRR_HOST      (your public hostname, for the Traefik router rule)
 #   BETTER_AUTH_URL      (your public URL, e.g. https://$TIERLISTRR_HOST)
 #   WHITELIST_HOST_FILE  (absolute host path of the sign-in allowlist, optional)
-# Optional: SMTP_* (email OTP), GROQ_API_KEY / POLLINATIONS_TOKEN (AI).
+# Optional: SMTP_* (email OTP), OIDC_* (single sign-on),
+# GROQ_API_KEY / POLLINATIONS_TOKEN (AI).
 #
 # The Traefik labels assume an external "traefik" network and TLS via the
 # "websecure" entrypoint. Remove them and uncomment `ports` below if you don't
@@ -38,6 +39,14 @@ services:
       # Optional sign-in allowlist. Only defined when WHITELIST_HOST_FILE is
       # set below — an undefined WHITELIST_PATH means "open to everyone".
       WHITELIST_PATH: "${WHITELIST_HOST_FILE:+/config/whitelist.txt}"
+      # Optional single sign-on with any OpenID Connect provider (see README).
+      OIDC_ISSUER: "${OIDC_ISSUER:-}"
+      OIDC_CLIENT_ID: "${OIDC_CLIENT_ID:-}"
+      OIDC_CLIENT_SECRET: "${OIDC_CLIENT_SECRET:-}"
+      OIDC_PROVIDER_NAME: "${OIDC_PROVIDER_NAME:-}"
+      OIDC_SCOPES: "${OIDC_SCOPES:-}"
+      OIDC_ONLY: "${OIDC_ONLY:-}"
+      OIDC_AUTO_SIGN_IN: "${OIDC_AUTO_SIGN_IN:-}"
       # Email OTP delivery (e.g. Gmail: smtp.gmail.com + app password).
       SMTP_HOST: "${SMTP_HOST:-}"
       SMTP_PORT: "${SMTP_PORT:-587}"

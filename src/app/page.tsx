@@ -1,7 +1,6 @@
-import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { getAllTierlists } from "@/lib/data";
-import { auth } from "@/lib/auth";
+import { getCurrentSession } from "@/lib/session";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CreateTierlistButton } from "@/components/CreateTierlistButton";
 import { TierlistCard } from "@/components/TierlistCard";
@@ -11,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   const [lists, session, t] = await Promise.all([
     getAllTierlists(),
-    auth.api.getSession({ headers: await headers() }),
+    getCurrentSession(),
     getTranslations("home"),
   ]);
   const currentUserId = session?.user?.id ?? null;

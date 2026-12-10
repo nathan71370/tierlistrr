@@ -52,7 +52,22 @@
     "verifying": "Vérification…",
     "errorSend": "Échec de l'envoi du code.",
     "errorVerify": "Code invalide ou expiré.",
-    "errorNotAllowed": "Cet email n'est pas autorisé à se connecter."
+    "errorNotAllowed": "Cet email n'est pas autorisé à se connecter.",
+    "continueWith": "Continuer avec {provider}",
+    "redirecting": "Direction {provider}…",
+    "orByEmail": "ou avec un code reçu par mail",
+    "errorProvider": "Le service de connexion ne répond pas. Réessaie dans un instant."
+  },
+  "signInError": {
+    "title": "La connexion n'a pas abouti",
+    "generic": "Quelque chose a coincé au retour du service de connexion. Rien n'a été modifié.",
+    "denied": "Le service de connexion ne t'a pas laissé entrer.",
+    "notAllowed": "Ce compte n'est pas autorisé à se connecter ici.",
+    "notLinked": "Un compte utilise déjà cette adresse mail, et le service de connexion ne garantit pas l'adresse : impossible de relier les deux.",
+    "noEmail": "Le service de connexion n'a pas transmis d'adresse mail, et il en faut une ici.",
+    "code": "Code : {code}",
+    "back": "Retour aux listes",
+    "readOnly": "Tu peux toujours parcourir les listes sans te connecter."
   },
   "profile": {
     "title": "Ton profil",

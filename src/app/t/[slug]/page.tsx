@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
-import { headers } from "next/headers";
 import { getTierlistView } from "@/lib/data";
-import { auth } from "@/lib/auth";
+import { getCurrentSession } from "@/lib/session";
 import { isAiConfigured } from "@/lib/ai";
 import { SiteHeader } from "@/components/SiteHeader";
 import { TierBoard } from "@/components/board/TierBoard";
@@ -19,7 +18,7 @@ export default async function TierlistPage({
   const sp = await searchParams;
   const requestedUserId = typeof sp.u === "string" ? sp.u : null;
 
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getCurrentSession();
   const currentUserId = session?.user?.id ?? null;
 
   const view = await getTierlistView(slug, { currentUserId, requestedUserId });

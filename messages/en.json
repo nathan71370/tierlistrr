@@ -52,7 +52,22 @@
     "verifying": "Verifying…",
     "errorSend": "Couldn't send the code.",
     "errorVerify": "Invalid or expired code.",
-    "errorNotAllowed": "This email isn't authorized to sign in."
+    "errorNotAllowed": "This email isn't authorized to sign in.",
+    "continueWith": "Continue with {provider}",
+    "redirecting": "Taking you to {provider}…",
+    "orByEmail": "or with an emailed code",
+    "errorProvider": "Couldn't reach the sign-in service. Try again in a moment."
+  },
+  "signInError": {
+    "title": "Sign-in didn't go through",
+    "generic": "Something went wrong on the way back from the sign-in service. Nothing was changed.",
+    "denied": "The sign-in service didn't let you in.",
+    "notAllowed": "This account isn't authorized to sign in here.",
+    "notLinked": "An account already uses this email address, and the sign-in service doesn't vouch for the address, so the two can't be joined.",
+    "noEmail": "The sign-in service didn't share an email address, and one is needed here.",
+    "code": "Code: {code}",
+    "back": "Back to the lists",
+    "readOnly": "You can still browse every list without signing in."
   },
   "profile": {
     "title": "Your profile",
