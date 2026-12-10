@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
+import { AuthOptionsProvider } from "@/components/auth/AuthOptions";
+import { oidc } from "@/lib/auth";
 import "./globals.css";
 import { PwaRegister } from "@/components/PwaRegister";
 
@@ -62,7 +64,13 @@ export default async function RootLayout({
         <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
       </head>
       <body className="min-h-full flex flex-col bg-paper text-ink">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <AuthOptionsProvider
+            value={{ oidc: oidc ? { name: oidc.name, only: oidc.only, autoSignIn: oidc.autoSignIn } : null }}
+          >
+            {children}
+          </AuthOptionsProvider>
+        </NextIntlClientProvider>
         <PwaRegister />
       </body>
     </html>

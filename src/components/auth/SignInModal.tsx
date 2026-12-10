@@ -4,11 +4,27 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { MailCheck } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
+import { authClient, signInWithProvider } from "@/lib/auth-client";
+import { useAuthOptions } from "./AuthOptions";
 import { checkEmailAllowed } from "@/lib/auth-actions";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Label, Input } from "@/components/ui/Field";
+
+/**
+ * What a "Sign in" button does. With OIDC_ONLY there is nothing to choose, so
+ * the click leaves for the provider at once; the dialog only opens if that
+ * could not start.
+ */
+export function useBeginSignIn(openDialog: () => void): () => void {
+  const { oidc } = useAuthOptions();
+  return () => {
+    if (!oidc?.only) return openDialog();
+    void signInWithProvider().then((ok) => {
+      if (!ok) openDialog();
+    });
+  };
+}
 
 export function SignInModal({
   open,
@@ -25,6 +41,18 @@ export function SignInModal({
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const { oidc } = useAuthOptions();
+  const [leaving, setLeaving] = useState(false);
+
+  function viaProvider() {
+    setError(null);
+    setLeaving(true);
+    void signInWithProvider().then((ok) => {
+      if (ok) return; // the browser is on its way to the provider
+      setLeaving(false);
+      setError(t("errorProvider"));
+    });
+  }
 
   function close() {
     setStep("email");
@@ -72,8 +100,26 @@ export function SignInModal({
 
   return (
     <Modal open={open} onClose={close} title={t("title")}>
-      {step === "email" ? (
+      {oidc?.only ? (
+        <div className="space-y-4">
+          {/* Only shown when the direct journey could not start. */}
+          <p className="text-sm text-terracotta">{error ?? t("errorProvider")}</p>
+          <div className="flex justify-end">
+            <Button type="button" disabled={leaving} onClick={viaProvider}>
+              {leaving ? t("redirecting", { provider: oidc.name }) : t("continueWith", { provider: oidc.name })}
+            </Button>
+          </div>
+        </div>
+      ) : step === "email" ? (
         <form onSubmit={sendCode} className="space-y-4">
+          {oidc ? (
+            <>
+              <Button type="button" className="w-full" disabled={leaving} onClick={viaProvider}>
+                {leaving ? t("redirecting", { provider: oidc.name }) : t("continueWith", { provider: oidc.name })}
+              </Button>
+              <p className="kicker text-center">{t("orByEmail")}</p>
+            </>
+          ) : null}
           <p className="text-sm leading-relaxed text-ink-soft">{t("emailIntro")}</p>
           <div>
             <Label htmlFor="signin-email">{t("emailLabel")}</Label>

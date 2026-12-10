@@ -52,7 +52,7 @@ see [Self-hosting with Docker](#self-hosting-with-docker).
 - 🏆 **Average leaderboard** — aggregated consensus ranking across participants,
   with tiers you can opt out of the average (e.g. a “never watched” row)
 - 🔗 **Public & shareable** — anyone can view via a link; sign in to participate
-- 🔑 **Passwordless auth** — email one-time code (better-auth)
+- 🔑 **Passwordless auth** — email one-time code, and/or single sign-on with any OpenID Connect provider
 - 🖼️ **Images** — upload your own, or **generate them with AI**
   (item names via an LLM, pictures via Pollinations), processed in the background
 - 🌍 **i18n** — fully translated via message files; switch language with the flag
@@ -97,6 +97,12 @@ what you need — everything is optional except `BETTER_AUTH_SECRET` in producti
 | `BETTER_AUTH_TRUSTED_ORIGINS` | Extra trusted origins, comma-separated (e.g. apex + `www`) | — |
 | `WHITELIST_PATH` | Path to the sign-in allowlist file (one email or `@domain` per line). Unset = open | — |
 | `WHITELIST_HOST_FILE` | `compose.yaml` only — **absolute host path** of that file; it is mounted at `/config/whitelist.txt` and sets `WHITELIST_PATH` | — |
+| `OIDC_ISSUER` | Enables [single sign-on](#single-sign-on-openid-connect) — your provider's issuer URL | — |
+| `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET` | The client registered at the provider (required with `OIDC_ISSUER`) | — |
+| `OIDC_PROVIDER_NAME` | Name shown on the sign-in button ("Continue with …") | `SSO` |
+| `OIDC_SCOPES` | Scopes to request, space-separated | `openid profile email` |
+| `OIDC_ONLY` | `true` = the provider is the only way in (no emailed code) | `false` |
+| `OIDC_AUTO_SIGN_IN` | `true` = visitors already signed in at the provider are signed in here without a click | `false` |
 | `DATA_DIR` | Directory for the SQLite database **and** uploaded images | `./data` |
 | `DATABASE_URL` | Explicit libSQL URL (e.g. `file:/var/lib/tierlistrr/app.db`) | derived from `DATA_DIR` |
 | `PORT` | HTTP port | `3000` |
@@ -148,6 +154,57 @@ it before the first `up`, otherwise Docker creates a directory in its place:
 install -Dm644 /dev/null /srv/tierlistrr/whitelist.txt
 echo 'you@example.com' >> /srv/tierlistrr/whitelist.txt
 ```
+
+### Single sign-on (OpenID Connect)
+
+Tierlistrr can delegate sign-in to any OpenID Connect provider — Authentik,
+Keycloak, Authelia, Pocket ID, Zitadel… — next to the emailed code or instead
+of it. It uses the authorization code flow with PKCE, as a confidential client.
+
+1. **Register a client** at your provider (type: web / confidential) with:
+   - redirect URI: `https://tierlistrr.example.com/api/auth/oauth2/callback/oidc`
+   - post-logout redirect URI: `https://tierlistrr.example.com/`
+   - scopes: `openid profile email`
+2. **Set the variables** and restart:
+
+   ```bash
+   OIDC_ISSUER=https://id.example.com          # /.well-known/openid-configuration is read from here
+   OIDC_CLIENT_ID=tierlistrr
+   OIDC_CLIENT_SECRET=…
+   OIDC_PROVIDER_NAME=Authentik                # optional: label of the button
+   ```
+
+The sign-in dialog now offers **Continue with Authentik** above the emailed
+code. Two optional switches:
+
+- `OIDC_ONLY=true` — the emailed code disappears: the "Sign in" button goes
+  straight to the provider, and names are managed there (no in-app rename).
+  SMTP is no longer needed.
+- `OIDC_AUTO_SIGN_IN=true` — when a visitor arrives, the app asks the provider
+  once, without showing anything (`prompt=none`), whether it already knows
+  them; if so they are signed in without a click, otherwise they simply stay
+  anonymous. Lists remain readable by everyone either way.
+
+How it behaves:
+
+- **Who may sign in** is decided by your provider (restrict the client to a
+  group there). The `WHITELIST_PATH` allowlist, if set, still applies on top
+  when an account is created.
+- **Existing accounts are kept.** A person who already signed in with an emailed
+  code is recognised by their email address the first time they come through
+  the provider (it must present the address as verified, `email_verified`), and
+  keeps their lists and rankings. After that they are matched by the provider's
+  stable identifier (`sub`), so a later change of address doesn't matter.
+- **The provider stays in charge.** Once its access token has expired, the app
+  renews it with the refresh token before trusting the session again; if the
+  provider refuses (account disabled, access removed, signed out there), the
+  person is signed out here on their next request. With short-lived access
+  tokens this takes minutes. Some providers only issue refresh tokens when
+  asked: add `offline_access` to `OIDC_SCOPES` if sessions end when the access
+  token expires. Tokens are kept per person, not per device.
+- **Sign-out** also signs out at the provider when it advertises an
+  `end_session_endpoint`, then comes back to the app.
+- The name, picture and email come from the provider at each sign-in.
 
 ### AI images (optional)
 
