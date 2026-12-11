@@ -17,6 +17,9 @@ export type ResolveDeps = {
   /** A new account, already joined. May throw when another request just created it. */
   create(identity: { sub: string; name: string; email: string }): Promise<AppUser>;
   rename(userId: string, name: string): Promise<void>;
+  /** Whether the account is already joined to a provider identity. */
+  isLinked(userId: string): Promise<boolean>;
+  changeEmail(userId: string, email: string): Promise<void>;
   isEmailAllowed(email: string): Promise<boolean>;
 };
 
@@ -27,13 +30,21 @@ export const normalizeEmail = (email: string) => email.trim().toLowerCase();
 async function run(identity: ProviderIdentity, deps: ResolveDeps): Promise<Resolved> {
   const known = await deps.findBySubject(identity.sub);
   if (known) {
-    // The provider owns the profile: a name changed there follows here.
+    // The provider owns the profile: what changes there follows here.
+    const user = { ...known };
     const name = identity.name.trim();
-    if (name && name !== known.name) {
-      await deps.rename(known.id, name);
-      return { user: { ...known, name } };
+    if (name && name !== user.name) {
+      await deps.rename(user.id, name);
+      user.name = name;
     }
-    return { user: known };
+    // The address too, or the old one would keep opening this account (by
+    // emailed code, or for whoever holds it next at the provider).
+    const email = identity.email && identity.emailVerified === true ? normalizeEmail(identity.email) : null;
+    if (email && email !== user.email && !(await deps.findByEmail(email))) {
+      await deps.changeEmail(user.id, email);
+      user.email = email;
+    }
+    return { user };
   }
 
   if (!identity.email) return { refusal: "email_not_found" };
@@ -45,6 +56,8 @@ async function run(identity: ProviderIdentity, deps: ResolveDeps): Promise<Resol
   const existing = await deps.findByEmail(email);
   if (existing) {
     if (identity.emailVerified !== true) return { refusal: "account_not_linked" };
+    // One identity at the provider per account: a second one is somebody else.
+    if (await deps.isLinked(existing.id)) return { refusal: "account_not_linked" };
     await deps.link(existing.id, identity.sub);
     return { user: existing };
   }

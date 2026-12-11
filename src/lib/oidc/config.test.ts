@@ -15,7 +15,8 @@ describe("readOidcConfig", () => {
   it("reads the provider and derives the discovery address from the issuer", () => {
     expect(readOidcConfig(full)).toEqual({
       providerId: "oidc",
-      issuer: "https://id.example.com",
+      // As typed: the provider's own documents must name the very same issuer.
+      issuer: "https://id.example.com/",
       discoveryUrl: "https://id.example.com/.well-known/openid-configuration",
       clientId: "tierlistrr",
       clientSecret: "s3cret",

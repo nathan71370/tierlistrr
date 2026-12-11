@@ -1,7 +1,7 @@
 // The database side of sign-in: accounts, their link to the OIDC provider,
 // emailed codes and the sessions opened with them.
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { and, eq, lt } from "drizzle-orm";
+import { and, eq, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { account, session, user, verification } from "@/db/auth-schema";
 import { isEmailAllowed } from "@/lib/access";
@@ -51,6 +51,17 @@ export const providerUsers: ResolveDeps = {
   async rename(userId, name) {
     await db.update(user).set({ name, updatedAt: new Date() }).where(eq(user.id, userId));
   },
+  async isLinked(userId) {
+    const [row] = await db
+      .select({ id: account.id })
+      .from(account)
+      .where(and(eq(account.providerId, PROVIDER), eq(account.userId, userId)))
+      .limit(1);
+    return Boolean(row);
+  },
+  async changeEmail(userId, email) {
+    await db.update(user).set({ email, updatedAt: new Date() }).where(eq(user.id, userId));
+  },
   isEmailAllowed,
 };
 
@@ -91,17 +102,22 @@ export const codeStore: CodeStore = {
     const [hash, attempts] = row.value.split(":");
     return { hash, attempts: Number(attempts) || 0, expiresAt: row.expiresAt.getTime() };
   },
-  async setAttempts(email, attempts) {
-    const identifier = CODE_PREFIX + email;
-    const [row] = await db.select({ value: verification.value }).from(verification).where(eq(verification.identifier, identifier)).limit(1);
-    if (!row) return;
-    await db
+  async countAttempt(email) {
+    // In one statement, so guesses sent together cannot share a count. The
+    // value is "<64 hex>:<attempts>".
+    const rows = await db
       .update(verification)
-      .set({ value: `${row.value.split(":")[0]}:${attempts}`, updatedAt: new Date() })
-      .where(eq(verification.identifier, identifier));
+      .set({ value: sql`substr(${verification.value}, 1, 65) || (CAST(substr(${verification.value}, 66) AS INTEGER) + 1)` })
+      .where(eq(verification.identifier, CODE_PREFIX + email))
+      .returning({ value: verification.value });
+    return rows.length ? Number(rows[0].value.split(":")[1]) || 0 : null;
   },
   async remove(email) {
-    await db.delete(verification).where(eq(verification.identifier, CODE_PREFIX + email));
+    const rows = await db
+      .delete(verification)
+      .where(eq(verification.identifier, CODE_PREFIX + email))
+      .returning({ id: verification.id });
+    return rows.length > 0;
   },
 };
 

@@ -6,8 +6,11 @@ function memory() {
   const store: CodeStore = {
     put: async (email, code) => void codes.set(email, code),
     get: async (email) => codes.get(email) ?? null,
-    setAttempts: async (email, attempts) => void (codes.get(email)!.attempts = attempts),
-    remove: async (email) => void codes.delete(email),
+    countAttempt: async (email) => {
+      const code = codes.get(email);
+      return code ? ++code.attempts : null;
+    },
+    remove: async (email) => codes.delete(email),
   };
   return { codes, store };
 }
@@ -57,6 +60,13 @@ describe("emailed sign-in code", () => {
     expect(await checkCode(EMAIL, "000000", store, 1000)).toBe(false);
     expect(await checkCode(EMAIL, "111111", store, 1000)).toBe(false);
     expect(await checkCode(EMAIL, "123456", store, 1000)).toBe(true);
+  });
+
+  it("signs in once when the right code arrives twice together", async () => {
+    const { store } = memory();
+    await issueCode(EMAIL, store, 0, "123456");
+    const results = await Promise.all([checkCode(EMAIL, "123456", store, 1000), checkCode(EMAIL, "123456", store, 1000)]);
+    expect(results.filter(Boolean)).toHaveLength(1);
   });
 
   it("is replaced by a newer one", async () => {

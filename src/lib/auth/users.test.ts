@@ -16,6 +16,8 @@ function world(options: { allowed?: boolean } = {}) {
       return user;
     },
     rename: async (userId, name) => void (users.find((u) => u.id === userId)!.name = name),
+    isLinked: async (userId) => [...links.values()].includes(userId),
+    changeEmail: async (userId, email) => void (users.find((u) => u.id === userId)!.email = email),
     isEmailAllowed: async () => options.allowed ?? true,
   };
   return { users, links, deps };
@@ -35,6 +37,25 @@ describe("resolveProviderUser", () => {
     const again = await resolveProviderUser({ sub: "42", name: "Ada", email: "other@example.com", emailVerified: false }, w.deps);
     expect(again).toEqual({ user: { id: "u1", name: "Ada", email: "ada@example.com" } });
     expect(w.users).toHaveLength(1);
+  });
+
+  it("follows an address changed at the provider, once it vouches for it and nobody else has it", async () => {
+    const w = world();
+    await resolveProviderUser({ sub: "42", name: "Ada", email: "ada@example.com", emailVerified: true }, w.deps);
+    const moved = await resolveProviderUser({ sub: "42", name: "Ada", email: "New@Example.com", emailVerified: true }, w.deps);
+    expect(moved).toMatchObject({ user: { id: "u1", email: "new@example.com" } });
+
+    w.users.push({ id: "other", name: "Bob", email: "bob@example.com" });
+    const taken = await resolveProviderUser({ sub: "42", name: "Ada", email: "bob@example.com", emailVerified: true }, w.deps);
+    expect(taken).toMatchObject({ user: { id: "u1", email: "new@example.com" } });
+  });
+
+  it("does not join a second provider identity to an account that already has one", async () => {
+    const w = world();
+    await resolveProviderUser({ sub: "42", name: "Ada", email: "ada@example.com", emailVerified: true }, w.deps);
+    const second = await resolveProviderUser({ sub: "43", name: "Eve", email: "ada@example.com", emailVerified: true }, w.deps);
+    expect(second).toEqual({ refusal: "account_not_linked" });
+    expect(w.links.has("43")).toBe(false);
   });
 
   it("follows a name changed at the provider", async () => {

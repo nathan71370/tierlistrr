@@ -11,8 +11,10 @@ export type CodeStore = {
   /** Replaces any code already waiting for this address. */
   put(email: string, code: StoredCode): Promise<void>;
   get(email: string): Promise<StoredCode | null>;
-  setAttempts(email: string, attempts: number): Promise<void>;
-  remove(email: string): Promise<void>;
+  /** Counts one more guess, atomically; the new count, or null when no code is waiting. */
+  countAttempt(email: string): Promise<number | null>;
+  /** True when a code was there to remove: only one caller gets it. */
+  remove(email: string): Promise<boolean>;
 };
 
 export const hashCode = (email: string, code: string) => createHash("sha256").update(`${email}\n${code}`).digest("hex");
@@ -30,20 +32,25 @@ export async function issueCode(email: string, store: CodeStore, now: number, co
 export async function checkCode(email: string, code: string, store: CodeStore, now: number): Promise<boolean> {
   const stored = await store.get(email);
   if (!stored) return false;
-  if (stored.expiresAt <= now || stored.attempts >= MAX_ATTEMPTS) {
+  if (stored.expiresAt <= now) {
+    await store.remove(email);
+    return false;
+  }
+  // Every guess is counted before it is looked at.
+  const attempts = await store.countAttempt(email);
+  if (attempts === null) return false;
+  if (attempts > MAX_ATTEMPTS) {
     await store.remove(email);
     return false;
   }
   const expected = Buffer.from(stored.hash, "hex");
   const given = Buffer.from(hashCode(email, code), "hex");
   if (expected.length !== given.length || !timingSafeEqual(expected, given)) {
-    const attempts = stored.attempts + 1;
     if (attempts >= MAX_ATTEMPTS) await store.remove(email);
-    else await store.setAttempts(email, attempts);
     return false;
   }
-  await store.remove(email);
-  return true;
+  // Two requests with the right code: only the one that removes it signs in.
+  return store.remove(email);
 }
 
 /** At most `limit` events per `windowMs` for each key; kept in memory. */

@@ -173,7 +173,7 @@ of it. It uses the authorization code flow with PKCE, as a confidential client.
 2. **Set the variables** and restart:
 
    ```bash
-   OIDC_ISSUER=https://id.example.com          # /.well-known/openid-configuration is read from here
+   OIDC_ISSUER=https://id.example.com          # exactly as the provider publishes it (Authentik's ends with a slash)
    OIDC_CLIENT_ID=tierlistrr
    OIDC_CLIENT_SECRET=…
    OIDC_PROVIDER_NAME=Authentik                # optional: label of the button

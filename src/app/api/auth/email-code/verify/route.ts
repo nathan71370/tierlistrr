@@ -8,7 +8,7 @@ import { LOCAL_SESSION_COOKIE } from "@/lib/session";
 
 export const runtime = "nodejs";
 
-const perIp = rateLimiter(20, 10 * 60 * 1000);
+const perIp = rateLimiter(60, 10 * 60 * 1000);
 
 export async function POST(request: Request) {
   if (oidc?.only) return json({ error: "NOT_FOUND" }, 404);

@@ -9,8 +9,8 @@ import { sendOtpEmail } from "@/lib/email";
 export const runtime = "nodejs";
 
 const WINDOW = 10 * 60 * 1000;
-const perEmail = rateLimiter(3, WINDOW);
-const perIp = rateLimiter(10, WINDOW);
+const perEmail = rateLimiter(5, WINDOW);
+const perIp = rateLimiter(40, WINDOW);
 
 export async function POST(request: Request) {
   // With OIDC_ONLY the emailed code does not exist.
