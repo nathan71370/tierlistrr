@@ -14,7 +14,7 @@
     "@libsql/client": "^0.18.0",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
-    "inkrr": "https://github.com/nathan71370/inkrr/archive/refs/tags/v0.2.2.tar.gz",
+    "inkrr": "https://github.com/nathan71370/inkrr/archive/refs/tags/v0.3.0.tar.gz",
     "lucide-react": "^1.90.0",
     "next": "16.5.1",
     "next-intl": "^4.17.2",

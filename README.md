@@ -16,21 +16,36 @@ Cheeses, hot sauces, movies: the creator adds the items, every signed-in partici
 
 </div>
 
+![A shared tier list: items dragged into coloured tiers, and those still waiting to be ranked](docs/screenshots/board.png)
+
 Self-hostable, no third-party account required, a single SQLite file for storage. **[Live demo](https://tierlistrr.limperiam.com)** · PRs welcome
+
+## What it does
+
+- **Tier lists** with custom tiers (label + color) and a drag-and-drop board
+- **Multi-user** — one shared list, one ranking per participant
+- **Average leaderboard** — aggregated consensus ranking across participants,
+  with tiers you can opt out of the average (e.g. a “never watched” row)
+- **Public & shareable** — anyone can view via a link; sign in to participate
+- **Passwordless auth** — email one-time code, and/or single sign-on with any OpenID Connect provider
+- **Images** — upload your own, or **generate them with AI**
+  (item names via an LLM, pictures via Pollinations), processed in the background
+- **i18n** — fully translated via message files; switch language with the
+  header button (English & French included, easy to add more)
+- **Self-hosted** — Docker / Docker Compose, single data volume
+
+| | |
+| --- | --- |
+| ![The home page: every tier list with a preview of its items](docs/screenshots/home.png) | ![The average leaderboard across all participants](docs/screenshots/average.png) |
+| ![A board in the dark theme](docs/screenshots/board-dark.png) | <img src="docs/screenshots/phone.png" width="320" alt="A board on a phone" /> |
+
+See the [**walkthrough**](docs/walkthrough.md) for how it all fits together.
 
 > 🌍 **Speak another language?** Adding one is the easiest way to contribute — no
 > code required, just a JSON file. See [_Add a language_](#internationalization)
 > below or open a [🌍 language issue](https://github.com/nathan71370/tierlistrr/issues/new?template=add_a_language.yml).
 
-## Screenshots
-
-|  |  |
-| --- | --- |
-| ![Home — browse all tier lists](docs/screenshots/home.png) | ![Board — a shared pastry tier list, ranked per participant](docs/screenshots/board.png) |
-
-See the [**walkthrough**](docs/walkthrough.md) for how it all fits together.
-
-## Quick start (self-host)
+## Install
 
 Run the prebuilt image — no clone, no build:
 
@@ -43,47 +58,49 @@ docker run -d --name tierlistrr -p 3000:3000 \
 Open <http://localhost:3000>. Sign-in codes are printed to the container logs
 until you configure SMTP, so you can log in right away. For a production setup
 (reverse proxy, email, AI), use the provided [`compose.yaml`](compose.yaml) —
-see [Self-hosting with Docker](#self-hosting-with-docker).
+see [With Docker Compose](#with-docker-compose) below.
 
-## Features
+### With Docker Compose
 
-- 🧱 **Tier lists** with custom tiers (label + color) and a drag-and-drop board
-- 👥 **Multi-user** — one shared list, one ranking per participant
-- 🏆 **Average leaderboard** — aggregated consensus ranking across participants,
-  with tiers you can opt out of the average (e.g. a “never watched” row)
-- 🔗 **Public & shareable** — anyone can view via a link; sign in to participate
-- 🔑 **Passwordless auth** — email one-time code, and/or single sign-on with any OpenID Connect provider
-- 🖼️ **Images** — upload your own, or **generate them with AI**
-  (item names via an LLM, pictures via Pollinations), processed in the background
-- 🌍 **i18n** — fully translated via message files; switch language with the flag
-  picker (English & French included, easy to add more)
-- 📦 **Self-hosted** — Docker / Docker Compose, single data volume
+The repo ships a multi-stage `Dockerfile` (Next.js standalone, non-root) and a
+`compose.yaml`. Persist the named volume `tierlistrr-data` (mounted at `/data`) —
+it holds the SQLite database and uploaded images.
 
-## Tech stack
+#### Prebuilt image (recommended)
 
-- [Next.js](https://nextjs.org) (App Router) + React + TypeScript
-- [Tailwind CSS](https://tailwindcss.com) v4
-- [Drizzle ORM](https://orm.drizzle.team) on **libSQL / SQLite** (single local file)
-- [@hello-pangea/dnd](https://github.com/hello-pangea/dnd) for drag-and-drop
-- Sign-in by emailed code (built in) or OpenID Connect ([oidc-app-auth](https://github.com/nathan71370/oidc-app-auth)) · [next-intl](https://next-intl.dev) (i18n)
-- AI (optional): [Groq](https://groq.com) (OpenAI-compatible LLM) + [Pollinations](https://pollinations.ai) (images)
-
-## Run from source (development)
+A multi-stage image is published to the GitHub Container Registry on every push
+to `main` and every `v*` tag:
 
 ```bash
-git clone https://github.com/nathan71370/tierlistrr.git
-cd tierlistrr
-npm install
-cp .env.example .env.local   # then edit (see Configuration)
-npm run dev                  # http://localhost:3000
+docker pull ghcr.io/nathan71370/tierlistrr:latest
 ```
 
-The database and uploads directory are created automatically on first run under
-`./data` (git-ignored). There is **no migration step** — the schema is applied
-idempotently at startup.
+The provided `compose.yaml` already references it, so you can start without a
+local build:
 
-> Without SMTP configured, sign-in OTP codes are printed to the server logs, so
-> you can test authentication locally without an email provider.
+```bash
+docker compose up -d
+```
+
+Tags: `latest` (main), `sha-<short>` (per commit), and `x.y` / `x.y.z` for
+version tags.
+
+#### Build it yourself
+
+Prefer building from source? Flip the `image`/`build` lines in `compose.yaml`
+(see the comment there) and run:
+
+```bash
+docker compose up -d --build
+```
+
+The provided `compose.yaml` is ready for [Komodo](https://komo.do) and includes
+[Traefik](https://traefik.io) labels. **Nothing domain-specific is hardcoded** —
+the router host comes from `TIERLISTRR_HOST` and all secrets from the
+environment, so you can deploy straight from a git-linked stack without editing
+the file. Set at least `TIERLISTRR_HOST` (and `APP_URL` if the public address is
+not `https://$TIERLISTRR_HOST`) in your platform's environment. Not using Traefik? Comment out
+the `networks`/`labels` and uncomment the `ports` mapping.
 
 ## Configuration
 
@@ -222,47 +239,43 @@ for the list's topic, and each gets an image from Pollinations. Items appear
 instantly and are usable right away; images are downloaded to disk in the
 background. No key → the feature is simply hidden and the app works normally.
 
-## Self-hosting with Docker
-
-The repo ships a multi-stage `Dockerfile` (Next.js standalone, non-root) and a
-`compose.yaml`. Persist the named volume `tierlistrr-data` (mounted at `/data`) —
-it holds the SQLite database and uploaded images.
-
-### Prebuilt image (recommended)
-
-A multi-stage image is published to the GitHub Container Registry on every push
-to `main` and every `v*` tag:
+## Development
 
 ```bash
-docker pull ghcr.io/nathan71370/tierlistrr:latest
+git clone https://github.com/nathan71370/tierlistrr.git
+cd tierlistrr
+npm install
+cp .env.example .env.local   # then edit (see Configuration)
+npm run dev                  # http://localhost:3000
 ```
 
-The provided `compose.yaml` already references it, so you can start without a
-local build:
+The database and uploads directory are created automatically on first run under
+`./data` (git-ignored). There is **no migration step** — the schema is applied
+idempotently at startup.
 
-```bash
-docker compose up -d
+> Without SMTP configured, sign-in OTP codes are printed to the server logs, so
+> you can test authentication locally without an email provider.
+
+### Tech stack
+
+- [Next.js](https://nextjs.org) (App Router) + React + TypeScript
+- [Tailwind CSS](https://tailwindcss.com) v4
+- [Drizzle ORM](https://orm.drizzle.team) on **libSQL / SQLite** (single local file)
+- [@hello-pangea/dnd](https://github.com/hello-pangea/dnd) for drag-and-drop
+- Sign-in by emailed code (built in) or OpenID Connect ([oidc-app-auth](https://github.com/nathan71370/oidc-app-auth)) · [next-intl](https://next-intl.dev) (i18n)
+- AI (optional): [Groq](https://groq.com) (OpenAI-compatible LLM) + [Pollinations](https://pollinations.ai) (images)
+
+### Project structure
+
 ```
-
-Tags: `latest` (main), `sha-<short>` (per commit), and `x.y` / `x.y.z` for
-version tags.
-
-### Build it yourself
-
-Prefer building from source? Flip the `image`/`build` lines in `compose.yaml`
-(see the comment there) and run:
-
-```bash
-docker compose up -d --build
+src/
+  app/                 # routes (home, /t/[slug], API routes)
+  components/          # UI + board + auth components
+  db/                  # Drizzle schema + libSQL client (idempotent schema init)
+  lib/                 # data access, server actions, AI, image queue
+  i18n/                # next-intl config, request, locale switch action
+messages/              # translation catalogs (one JSON per locale)
 ```
-
-The provided `compose.yaml` is ready for [Komodo](https://komo.do) and includes
-[Traefik](https://traefik.io) labels. **Nothing domain-specific is hardcoded** —
-the router host comes from `TIERLISTRR_HOST` and all secrets from the
-environment, so you can deploy straight from a git-linked stack without editing
-the file. Set at least `TIERLISTRR_HOST` (and `APP_URL` if the public address is
-not `https://$TIERLISTRR_HOST`) in your platform's environment. Not using Traefik? Comment out
-the `networks`/`labels` and uncomment the `ports` mapping.
 
 ## Internationalization
 
@@ -277,18 +290,6 @@ language is chosen with the flag switcher in the header and stored in a cookie.
 
 That's it — PRs adding languages are welcome.
 
-## Project structure
-
-```
-src/
-  app/                 # routes (home, /t/[slug], API routes)
-  components/          # UI + board + auth components
-  db/                  # Drizzle schema + libSQL client (idempotent schema init)
-  lib/                 # data access, server actions, AI, image queue
-  i18n/                # next-intl config, request, locale switch action
-messages/              # translation catalogs (one JSON per locale)
-```
-
 ## Contributing
 
 Issues and pull requests are welcome — new languages, features, or fixes. If you
@@ -302,4 +303,4 @@ Tierlistrr is free and stays that way. If it is useful to you, you can buy me a 
 
 ## License
 
-[MIT](./LICENSE) © Nathan Mercier
+[MIT](LICENSE), nathan71370 and Tierlistrr contributors.
