@@ -53,7 +53,7 @@ CREATE INDEX IF NOT EXISTS idx_tiers_tierlist ON tiers(tierlist_id);
 CREATE INDEX IF NOT EXISTS idx_items_tierlist ON items(tierlist_id);
 CREATE INDEX IF NOT EXISTS idx_items_tier ON items(tier_id);
 
--- better-auth tables
+-- accounts and sign-in (see auth-schema.ts)
 CREATE TABLE IF NOT EXISTS user (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL DEFAULT '',

@@ -1,78 +1,48 @@
 import { cache } from "react";
-import { headers } from "next/headers";
-import { and, eq } from "drizzle-orm";
-import { db } from "@/db";
-import { account, session as sessionTable } from "@/db/auth-schema";
-import { auth, oidc } from "@/lib/auth";
-import { getDiscovery } from "@/lib/oidc/discovery";
-import { checkProviderSession, refreshWithProvider } from "@/lib/oidc/provider-session";
+import { cookies } from "next/headers";
+import { currentSession } from "oidc-app-auth/next";
+import { oidcAuth } from "@/lib/auth/oidc";
+import { oidc, secureCookies } from "@/lib/auth/site";
+import { providerUsers, userOfSession } from "@/lib/auth/store";
+import { resolveProviderUser, type AppUser, type Refusal } from "@/lib/auth/users";
 
-/** Forget what the provider gave for this account (its session there is over). */
-export async function clearProviderTokens(accountId: string): Promise<void> {
-  await db
-    .update(account)
-    .set({ accessToken: null, refreshToken: null, idToken: null, accessTokenExpiresAt: null, updatedAt: new Date() })
-    .where(eq(account.id, accountId));
-}
+/** Cookie of a session opened with an emailed code. */
+export const LOCAL_SESSION_COOKIE = secureCookies ? "__Host-tl_session" : "tl_session";
+
+export type SessionState = {
+  user: AppUser | null;
+  /** How the session was opened: decides how it is closed. */
+  via: "provider" | "code" | null;
+  /** Signed in at the provider, but no account here may be theirs. */
+  refusal: Refusal | null;
+};
+
+const ANONYMOUS: SessionState = { user: null, via: null, refusal: null };
 
 /**
- * The signed-in person, or null. Use this instead of `auth.api.getSession`:
- * for someone who came through the OIDC provider it also checks, once the
- * provider's access token has expired, that the provider still vouches for
- * them (see src/lib/oidc/provider-session.ts).
+ * Who is behind this request. A person who came through the OIDC provider is
+ * matched to their account here (created or joined on the first visit); the
+ * provider keeps deciding how long that session lasts (see oidc-app-auth).
  */
-export const getCurrentSession = cache(async () => {
-  const current = await auth.api.getSession({ headers: await headers() });
-  if (!current || !oidc) return current;
-  const config = oidc;
-
-  const state = await checkProviderSession(current.user.id, {
-    now: () => Date.now(),
-    required: config.only,
-    clearTokens: (accountId) => clearProviderTokens(accountId),
-    async loadAccount(userId) {
-      const [row] = await db
-        .select({
-          id: account.id,
-          refreshToken: account.refreshToken,
-          accessTokenExpiresAt: account.accessTokenExpiresAt,
-        })
-        .from(account)
-        .where(and(eq(account.userId, userId), eq(account.providerId, config.providerId)))
-        .limit(1);
-      if (!row) return null;
-      return {
-        id: row.id,
-        refreshToken: row.refreshToken,
-        accessTokenExpiresAt: row.accessTokenExpiresAt ? row.accessTokenExpiresAt.getTime() : null,
-      };
-    },
-    async saveTokens(accountId, tokens) {
-      await db
-        .update(account)
-        .set({
-          accessToken: tokens.accessToken,
-          refreshToken: tokens.refreshToken,
-          ...(tokens.idToken ? { idToken: tokens.idToken } : {}),
-          accessTokenExpiresAt: new Date(tokens.accessTokenExpiresAt),
-          updatedAt: new Date(),
-        })
-        .where(eq(account.id, accountId));
-    },
-    async refresh(refreshToken) {
-      const discovery = await getDiscovery(config);
-      if (!discovery) return { kind: "unreachable" };
-      return refreshWithProvider(
-        { tokenEndpoint: discovery.tokenEndpoint, clientId: config.clientId, clientSecret: config.clientSecret },
-        refreshToken,
-      );
-    },
-  });
-
-  if (state === "ok") return current;
-  // The provider's tokens are kept per person, not per device, so its refusal
-  // ends every session of that person here.
-  if (state === "ended") await db.delete(sessionTable).where(eq(sessionTable.userId, current.user.id));
-  // "unknown" (provider unreachable): anonymous for this request, session kept.
-  return null;
+export const getSessionState = cache(async (): Promise<SessionState> => {
+  if (oidcAuth) {
+    const check = await currentSession(oidcAuth);
+    if (check.status === "ok") {
+      const resolved = await resolveProviderUser(check.user, providerUsers);
+      if ("refusal" in resolved) return { user: null, via: null, refusal: resolved.refusal };
+      return { user: resolved.user, via: "provider", refusal: null };
+    }
+  }
+  // OIDC_ONLY: the provider is the only way in, an older emailed-code session is not one.
+  if (oidc?.only) return ANONYMOUS;
+  const token = (await cookies()).get(LOCAL_SESSION_COOKIE)?.value;
+  if (!token) return ANONYMOUS;
+  const user = await userOfSession(token);
+  return user ? { user, via: "code", refusal: null } : ANONYMOUS;
 });
+
+/** The signed-in person, or null. */
+export async function getCurrentSession(): Promise<{ user: AppUser } | null> {
+  const { user } = await getSessionState();
+  return user ? { user } : null;
+}

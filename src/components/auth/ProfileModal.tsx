@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { authClient } from "@/lib/auth-client";
+import { updateName } from "@/lib/auth-client";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Label, Input } from "@/components/ui/Field";
@@ -30,9 +30,9 @@ export function ProfileModal({
     e.preventDefault();
     setError(null);
     start(async () => {
-      const { error } = await authClient.updateUser({ name: name.trim() });
+      const { error } = await updateName(name.trim());
       if (error) {
-        setError(error.message ?? t("errorUpdate"));
+        setError(t("errorUpdate"));
         return;
       }
       onClose();

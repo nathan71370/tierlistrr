@@ -2,7 +2,7 @@
 // Authelia, Pocket ID…), next to — or instead of — the emailed code.
 
 export type OidcConfig = {
-  /** better-auth provider id; it is part of the callback address. */
+  /** Name under which the link to the provider is stored with an account. */
   providerId: "oidc";
   issuer: string;
   discoveryUrl: string;
