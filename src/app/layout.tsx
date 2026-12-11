@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { AuthOptionsProvider } from "@/components/auth/AuthOptions";
-import { oidc } from "@/lib/auth";
+import { oidc } from "@/lib/auth/site";
 import "./globals.css";
 import { PwaRegister } from "@/components/PwaRegister";
 

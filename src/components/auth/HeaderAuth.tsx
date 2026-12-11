@@ -4,8 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Pencil } from "lucide-react";
-import { useSession, signOut, trySilentSignIn, holdSilentSignIn } from "@/lib/auth-client";
-import { providerSignOutUrl } from "@/lib/auth-actions";
+import { useSession, signOut, trySilentSignIn } from "@/lib/auth-client";
 import { useAuthOptions } from "./AuthOptions";
 import { Button } from "@/components/ui/Button";
 import { SignInModal, useBeginSignIn } from "./SignInModal";
@@ -20,9 +19,8 @@ export function HeaderAuth() {
   const [signingOut, startSignOut] = useTransition();
 
   const user = data?.user;
-  // better-auth re-checks the session every time the tab comes back to the
-  // foreground, and for a signed-out visitor that refetch flips isPending back
-  // to true. Only the very first load may swap the header for a skeleton:
+  // The session is re-checked every time the tab comes back to the
+  // foreground. Only the very first load may swap the header for a skeleton:
   // otherwise leaving the app to read the emailed code and coming back would
   // unmount the modal below and throw that code entry away.
   const loading = isPending && !isRefetching;
@@ -34,7 +32,7 @@ export function HeaderAuth() {
   const anonymous = !isPending && !user;
   const beginSignIn = useBeginSignIn(() => setOpen(true));
   useEffect(() => {
-    if (autoSignIn && anonymous) void trySilentSignIn();
+    if (autoSignIn && anonymous) trySilentSignIn();
   }, [autoSignIn, anonymous]);
 
   return (
@@ -64,13 +62,8 @@ export function HeaderAuth() {
             disabled={signingOut}
             onClick={() =>
               startSignOut(async () => {
-                // Someone who came through the OIDC provider signs out there
-                // too, or the next visit would sign them straight back in.
-                const providerUrl = await providerSignOutUrl().catch(() => null);
-                await signOut();
-                holdSilentSignIn();
-                if (providerUrl) window.location.assign(providerUrl);
-                else router.refresh();
+                // Through the OIDC provider the page leaves to sign out there too.
+                if (!(await signOut())) router.refresh();
               })
             }
           >

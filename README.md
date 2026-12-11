@@ -35,7 +35,6 @@ Run the prebuilt image — no clone, no build:
 
 ```bash
 docker run -d --name tierlistrr -p 3000:3000 \
-  -e BETTER_AUTH_SECRET="$(openssl rand -base64 32)" \
   -v tierlistrr-data:/data \
   ghcr.io/nathan71370/tierlistrr:latest
 ```
@@ -65,7 +64,7 @@ see [Self-hosting with Docker](#self-hosting-with-docker).
 - [Tailwind CSS](https://tailwindcss.com) v4
 - [Drizzle ORM](https://orm.drizzle.team) on **libSQL / SQLite** (single local file)
 - [@hello-pangea/dnd](https://github.com/hello-pangea/dnd) for drag-and-drop
-- [better-auth](https://better-auth.com) (email OTP) · [next-intl](https://next-intl.dev) (i18n)
+- Sign-in by emailed code (built in) or OpenID Connect ([oidc-app-auth](https://github.com/nathan71370/oidc-app-auth)) · [next-intl](https://next-intl.dev) (i18n)
 - AI (optional): [Groq](https://groq.com) (OpenAI-compatible LLM) + [Pollinations](https://pollinations.ai) (images)
 
 ## Run from source (development)
@@ -88,13 +87,13 @@ idempotently at startup.
 ## Configuration
 
 All configuration is via environment variables. Copy `.env.example` and fill in
-what you need — everything is optional except `BETTER_AUTH_SECRET` in production.
+what you need — everything is optional; set `APP_URL` as soon as the app is
+reached through a domain.
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
-| `BETTER_AUTH_SECRET` | **Required in production** — random secret (`openssl rand -base64 32`) | — |
-| `BETTER_AUTH_URL` | **Public app URL** — must match the browser origin (cookies / CSRF). In `compose.yaml` it is auto-derived from `TIERLISTRR_HOST` | inferred from request |
-| `BETTER_AUTH_TRUSTED_ORIGINS` | Extra trusted origins, comma-separated (e.g. apex + `www`) | — |
+| `APP_URL` | **Public app URL** — must match the browser origin (cookies / CSRF); required for single sign-on. In `compose.yaml` it is auto-derived from `TIERLISTRR_HOST` | inferred from request |
+| `APP_TRUSTED_ORIGINS` | Extra trusted origins, comma-separated (e.g. apex + `www`) | — |
 | `WHITELIST_PATH` | Path to the sign-in allowlist file (one email or `@domain` per line). Unset = open | — |
 | `WHITELIST_HOST_FILE` | `compose.yaml` only — **absolute host path** of that file; it is mounted at `/config/whitelist.txt` and sets `WHITELIST_PATH` | — |
 | `OIDC_ISSUER` | Enables [single sign-on](#single-sign-on-openid-connect) — your provider's issuer URL | — |
@@ -126,10 +125,16 @@ real emails, configure SMTP. With Gmail / Google Workspace, use
 (the regular account password won't work). Without SMTP, codes are logged to the
 container output.
 
-> **Behind a reverse proxy?** Set `BETTER_AUTH_URL` to your public URL (e.g.
+> **Behind a reverse proxy?** Set `APP_URL` to your public URL (e.g.
 > `https://tierlistrr.example.com`) — it must match the browser origin, otherwise
-> sign-out and other actions fail with `403 Invalid origin`. With the provided
+> sign-in and sign-out are refused with a `403`. With the provided
 > `compose.yaml` this is handled automatically as long as `TIERLISTRR_HOST` is set.
+
+> **Upgrading from a version that used better-auth?** The database is kept as is. `BETTER_AUTH_URL`
+> and `BETTER_AUTH_TRUSTED_ORIGINS` are still read under their old names;
+> `BETTER_AUTH_SECRET` is no longer used. Everyone signs in once more, and with
+> single sign-on the redirect URI registered at your provider becomes
+> `<APP_URL>/auth/callback`.
 
 To make the app **invite-only**, point `WHITELIST_PATH` at a text file listing
 who may sign in — one entry per line, exact addresses and/or domains, `#` for
@@ -162,13 +167,13 @@ Keycloak, Authelia, Pocket ID, Zitadel… — next to the emailed code or instea
 of it. It uses the authorization code flow with PKCE, as a confidential client.
 
 1. **Register a client** at your provider (type: web / confidential) with:
-   - redirect URI: `https://tierlistrr.example.com/api/auth/oauth2/callback/oidc`
+   - redirect URI: `https://tierlistrr.example.com/auth/callback`
    - post-logout redirect URI: `https://tierlistrr.example.com/`
    - scopes: `openid profile email`
 2. **Set the variables** and restart:
 
    ```bash
-   OIDC_ISSUER=https://id.example.com          # /.well-known/openid-configuration is read from here
+   OIDC_ISSUER=https://id.example.com          # exactly as the provider publishes it (Authentik's ends with a slash)
    OIDC_CLIENT_ID=tierlistrr
    OIDC_CLIENT_SECRET=…
    OIDC_PROVIDER_NAME=Authentik                # optional: label of the button
@@ -202,7 +207,7 @@ How it behaves:
   person is signed out here on their next request. With short-lived access
   tokens this takes minutes. Some providers only issue refresh tokens when
   asked: add `offline_access` to `OIDC_SCOPES` if sessions end when the access
-  token expires. Tokens are kept per person, not per device.
+  token expires. The session lives in an encrypted cookie, one per device.
 - **Sign-out** also signs out at the provider when it advertises an
   `end_session_endpoint`, then comes back to the app.
 - The name, picture and email come from the provider at each sign-in.
@@ -235,7 +240,7 @@ The provided `compose.yaml` already references it, so you can start without a
 local build:
 
 ```bash
-BETTER_AUTH_SECRET=$(openssl rand -base64 32) docker compose up -d
+docker compose up -d
 ```
 
 Tags: `latest` (main), `sha-<short>` (per commit), and `x.y` / `x.y.z` for
@@ -247,15 +252,15 @@ Prefer building from source? Flip the `image`/`build` lines in `compose.yaml`
 (see the comment there) and run:
 
 ```bash
-BETTER_AUTH_SECRET=$(openssl rand -base64 32) docker compose up -d --build
+docker compose up -d --build
 ```
 
 The provided `compose.yaml` is ready for [Komodo](https://komo.do) and includes
 [Traefik](https://traefik.io) labels. **Nothing domain-specific is hardcoded** —
 the router host comes from `TIERLISTRR_HOST` and all secrets from the
 environment, so you can deploy straight from a git-linked stack without editing
-the file. Set at least `BETTER_AUTH_SECRET`, `TIERLISTRR_HOST` and
-`BETTER_AUTH_URL` in your platform's environment. Not using Traefik? Comment out
+the file. Set at least `TIERLISTRR_HOST` (and `APP_URL` if the public address is
+not `https://$TIERLISTRR_HOST`) in your platform's environment. Not using Traefik? Comment out
 the `networks`/`labels` and uncomment the `ports` mapping.
 
 ## Internationalization

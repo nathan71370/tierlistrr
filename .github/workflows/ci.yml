@@ -15,8 +15,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NEXT_TELEMETRY_DISABLED: "1"
-      # Build-time placeholder; the real secret is provided at runtime.
-      BETTER_AUTH_SECRET: "ci-build-placeholder"
     steps:
       - uses: actions/checkout@v7
 

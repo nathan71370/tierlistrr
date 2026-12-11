@@ -2,9 +2,8 @@
 #
 # Domain / secrets are NOT hardcoded here — set them in your platform's
 # environment (or a .env file next to this compose). Minimum to set:
-#   BETTER_AUTH_SECRET   (required, random string)
 #   TIERLISTRR_HOST      (your public hostname, for the Traefik router rule)
-#   BETTER_AUTH_URL      (your public URL, e.g. https://$TIERLISTRR_HOST)
+#   APP_URL              (your public URL, if not https://$TIERLISTRR_HOST)
 #   WHITELIST_HOST_FILE  (absolute host path of the sign-in allowlist, optional)
 # Optional: SMTP_* (email OTP), OIDC_* (single sign-on),
 # GROQ_API_KEY / POLLINATIONS_TOKEN (AI).
@@ -29,13 +28,12 @@ services:
       GROQ_MODEL: "${GROQ_MODEL:-llama-3.3-70b-versatile}"
       GROQ_BASE_URL: "${GROQ_BASE_URL:-https://api.groq.com/openai/v1}"
       POLLINATIONS_TOKEN: "${POLLINATIONS_TOKEN:-}"
-      # Auth (better-auth). BETTER_AUTH_SECRET is REQUIRED in prod (random string).
-      BETTER_AUTH_SECRET: "${BETTER_AUTH_SECRET:-}"
-      # Public URL — must match the browser origin (CSRF). Auto-derived from
-      # TIERLISTRR_HOST; override BETTER_AUTH_URL if your scheme/host differ.
-      BETTER_AUTH_URL: "${BETTER_AUTH_URL:-https://${TIERLISTRR_HOST}}"
+      # Public URL — must match the browser origin (cookies, CSRF, single
+      # sign-on). Auto-derived from TIERLISTRR_HOST; set APP_URL if your
+      # scheme/host differ. (BETTER_AUTH_* are the names used with better-auth.)
+      APP_URL: "${APP_URL:-${BETTER_AUTH_URL:-https://${TIERLISTRR_HOST}}}"
       # Optional extra trusted origins, comma-separated (e.g. apex + www).
-      BETTER_AUTH_TRUSTED_ORIGINS: "${BETTER_AUTH_TRUSTED_ORIGINS:-}"
+      APP_TRUSTED_ORIGINS: "${APP_TRUSTED_ORIGINS:-${BETTER_AUTH_TRUSTED_ORIGINS:-}}"
       # Optional sign-in allowlist. Only defined when WHITELIST_HOST_FILE is
       # set below — an undefined WHITELIST_PATH means "open to everyone".
       WHITELIST_PATH: "${WHITELIST_HOST_FILE:+/config/whitelist.txt}"

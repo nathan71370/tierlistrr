@@ -1,7 +1,11 @@
 import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 
-// better-auth core tables (property names must match better-auth's expectations;
-// DB column names are free). The emailOTP plugin reuses `verification`.
+// Accounts and sign-in. The layout dates from better-auth (used by earlier versions) and
+// is kept as is, so an existing database needs no migration:
+// - `account` joins an account to its identity at the OIDC provider
+//   (provider_id "oidc", account_id = the provider's `sub`); token columns are unused;
+// - `session` holds sessions opened with an emailed code (`token` is a SHA-256 hash);
+// - `verification` holds the emailed codes waiting to be typed (hashed).
 
 export const user = sqliteTable("user", {
   id: text("id").primaryKey(),

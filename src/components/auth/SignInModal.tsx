@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { MailCheck } from "lucide-react";
-import { authClient, signInWithProvider } from "@/lib/auth-client";
+import { sendSignInCode, signInWithCode, signInWithProvider } from "@/lib/auth-client";
 import { useAuthOptions } from "./AuthOptions";
 import { checkEmailAllowed } from "@/lib/auth-actions";
 import { Modal } from "@/components/ui/Modal";
@@ -13,16 +13,13 @@ import { Label, Input } from "@/components/ui/Field";
 
 /**
  * What a "Sign in" button does. With OIDC_ONLY there is nothing to choose, so
- * the click leaves for the provider at once; the dialog only opens if that
- * could not start.
+ * the click leaves for the provider at once.
  */
 export function useBeginSignIn(openDialog: () => void): () => void {
   const { oidc } = useAuthOptions();
   return () => {
     if (!oidc?.only) return openDialog();
-    void signInWithProvider().then((ok) => {
-      if (!ok) openDialog();
-    });
+    signInWithProvider();
   };
 }
 
@@ -47,11 +44,7 @@ export function SignInModal({
   function viaProvider() {
     setError(null);
     setLeaving(true);
-    void signInWithProvider().then((ok) => {
-      if (ok) return; // the browser is on its way to the provider
-      setLeaving(false);
-      setError(t("errorProvider"));
-    });
+    signInWithProvider(); // the browser is on its way to the provider
   }
 
   function close() {
@@ -69,10 +62,7 @@ export function SignInModal({
         setError(t("errorNotAllowed"));
         return;
       }
-      const { error } = await authClient.emailOtp.sendVerificationOtp({
-        email: email.trim(),
-        type: "sign-in",
-      });
+      const { error } = await sendSignInCode(email.trim());
       if (error) {
         setError(error.status === 403 ? t("errorNotAllowed") : t("errorSend"));
         return;
@@ -85,10 +75,7 @@ export function SignInModal({
     e.preventDefault();
     setError(null);
     start(async () => {
-      const { error } = await authClient.signIn.emailOtp({
-        email: email.trim(),
-        otp: code.trim(),
-      });
+      const { error } = await signInWithCode(email.trim(), code.trim());
       if (error) {
         setError(error.status === 403 ? t("errorNotAllowed") : t("errorVerify"));
         return;

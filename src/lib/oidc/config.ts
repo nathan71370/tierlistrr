@@ -2,7 +2,7 @@
 // Authelia, Pocket ID…), next to — or instead of — the emailed code.
 
 export type OidcConfig = {
-  /** better-auth provider id; it is part of the callback address. */
+  /** Name under which the link to the provider is stored with an account. */
   providerId: "oidc";
   issuer: string;
   discoveryUrl: string;
@@ -33,7 +33,9 @@ export function readOidcConfig(env: Env): OidcConfig | null {
     throw new Error(`[tierlistrr] OIDC sign-in is half configured — missing ${missing.join(", ")}.`);
   }
 
-  const issuer = env.OIDC_ISSUER!.trim().replace(/\/+$/, "");
+  // Kept exactly as typed: some providers (Authentik) have an issuer that ends
+  // with a slash, and the discovery document must name the very same issuer.
+  const issuer = env.OIDC_ISSUER!.trim();
   if (!/^https?:\/\/[^/]/.test(issuer)) {
     throw new Error("[tierlistrr] OIDC_ISSUER must be an http(s) URL, e.g. https://id.example.com");
   }
@@ -41,7 +43,7 @@ export function readOidcConfig(env: Env): OidcConfig | null {
   return {
     providerId: "oidc",
     issuer,
-    discoveryUrl: `${issuer}/.well-known/openid-configuration`,
+    discoveryUrl: `${issuer.replace(/\/+$/, "")}/.well-known/openid-configuration`,
     clientId: env.OIDC_CLIENT_ID!.trim(),
     clientSecret: env.OIDC_CLIENT_SECRET!.trim(),
     scopes: (env.OIDC_SCOPES?.trim() || "openid profile email").split(/[\s,]+/),
