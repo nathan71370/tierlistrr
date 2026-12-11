@@ -18,7 +18,7 @@ Cheeses, hot sauces, movies: the creator adds the items, every signed-in partici
 
 ![A shared tier list: items dragged into coloured tiers, and those still waiting to be ranked](docs/screenshots/board.png)
 
-Self-hostable, no third-party account required, a single SQLite file for storage. **[Live demo](https://tierlistrr.limperiam.com)** · PRs welcome
+Self-hostable, no third-party account required, a single SQLite file for storage. PRs welcome.
 
 ## What it does
 
