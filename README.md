@@ -25,7 +25,7 @@ Self-hostable, no third-party account required, a single SQLite file for storage
 
 |  |  |
 | --- | --- |
-| ![Home — browse all tier lists](docs/screenshots/home.png) | ![Board — a shared cheese tier list, ranked per participant](docs/screenshots/board.png) |
+| ![Home — browse all tier lists](docs/screenshots/home.png) | ![Board — a shared pastry tier list, ranked per participant](docs/screenshots/board.png) |
 
 See the [**walkthrough**](docs/walkthrough.md) for how it all fits together.
 

@@ -1,21 +1,16 @@
 import Link from "next/link";
 import { HeaderAuth } from "@/components/auth/HeaderAuth";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { HeaderTools } from "@/components/HeaderTools";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-paper/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
-        <Link href="/" className="group flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-sage transition-transform group-hover:scale-125" />
-          <span className="display text-[28px] italic leading-none text-ink">
-            tierlistrr
-          </span>
-        </Link>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <LanguageSwitcher />
-          <HeaderAuth />
-        </div>
+    <header className="mx-auto flex w-full max-w-[860px] items-center justify-between gap-3 px-4 pt-5 sm:px-5 sm:pt-7">
+      <Link href="/" className="wordmark max-sm:text-[22px]">
+        Tierlistrr
+      </Link>
+      <div className="flex min-w-0 items-center gap-2">
+        <HeaderAuth />
+        <HeaderTools />
       </div>
     </header>
   );

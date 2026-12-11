@@ -58,7 +58,10 @@ messages/      # translation catalogs (one JSON per locale)
 ## Coding notes
 
 - TypeScript + Tailwind CSS v4. Keep components small and match the surrounding
-  style; design tokens live in `src/app/globals.css`.
+  style. The look comes from the [Inkrr](https://github.com/nathan71370/inkrr)
+  package (neutral black and white, light and dark, one coloured element);
+  `src/app/globals.css` maps Tailwind's colour names onto its variables, so
+  `bg-surface`, `text-muted`… follow the theme without any `dark:` variant.
 - User-facing strings must go through translation keys (`useTranslations` in
   client components, `getTranslations` in server code) — no hardcoded copy.
 - Keep it simple and dependency-light.

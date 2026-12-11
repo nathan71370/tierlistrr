@@ -57,7 +57,7 @@ export function ItemModal({
     <Modal open={open} onClose={onClose} title={t("title")}>
       <div className="space-y-5">
         <div className="flex items-center gap-4">
-          <ItemThumb item={item} className="rounded-[var(--radius-sm)] ring-1 ring-line" />
+          <ItemThumb item={item} className="rounded-[10px] ring-1 ring-line" />
           <div className="flex-1">
             <Label htmlFor="item-rename">{t("nameLabel")}</Label>
             <Input
@@ -71,7 +71,7 @@ export function ItemModal({
                 type="button"
                 onClick={regenerate}
                 disabled={pending}
-                className="kicker mt-2 inline-flex items-center gap-1.5 text-terracotta hover:text-terracotta-dark disabled:opacity-50"
+                className="caption mt-2 inline-flex items-center gap-1.5 underline decoration-muted underline-offset-[3px] hover:text-ink disabled:opacity-50"
               >
                 <Sparkles size={12} />
                 {item.imageStatus === "pending" ? t("regenerating") : t("regen")}
@@ -79,7 +79,7 @@ export function ItemModal({
             ) : null}
           </div>
         </div>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <Button type="button" variant="danger" onClick={remove} disabled={pending}>
             <Trash2 size={15} />
             {tc("delete")}

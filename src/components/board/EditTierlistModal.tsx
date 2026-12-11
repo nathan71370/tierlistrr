@@ -64,7 +64,7 @@ export function EditTierlistModal({
             onChange={(e) => setDescription(e.target.value)}
           />
         </div>
-        <div className="flex items-center justify-between pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <Button type="button" variant="danger" onClick={remove} disabled={pending}>
             <Trash2 size={15} />
             {t("deleteList")}

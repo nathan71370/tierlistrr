@@ -1,89 +1,74 @@
 @import "tailwindcss";
+/* Inkrr is the look (neutral black and white, Bricolage Grotesque + Figtree,
+   light and dark). It goes in the base layer so that utilities still win. */
+@import "inkrr/base.css" layer(base);
 
 /*
-  marathon design system — warm editorial palette.
-  Cream paper, ink text, terracotta accent, sage for the positive.
-  Display: Instrument Serif (italic for emphasis). UI: Inter.
-  Generous radii, soft layered shadows, kickers in tracked uppercase.
+  The one marked element of this app: the count of items still waiting to be
+  ranked (the --score sticker above the pool). Tier colours are content.
+
+  Tailwind colour names map straight onto Inkrr variables, so `bg-surface`,
+  `text-muted`… follow the theme without any `dark:` variant.
 */
-@theme {
-  --color-paper: #f7f5f0;
-  --color-paper-deep: #ece7dc;
-  --color-surface: #ffffff;
-  --color-cream: #f7f5f0;
-  --color-cream-deep: #efeae0;
+@theme inline {
+  --color-*: initial;
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunk: var(--sunk);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-danger: var(--danger);
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
 
-  --color-ink: #1a1614;
-  --color-ink-soft: #4a4340;
-  --color-muted: #8a8076;
-  --color-line: #e5ddd0;
+  --font-sans: var(--body);
+  --font-display: var(--display);
 
-  --color-terracotta: #d85b3d;
-  --color-terracotta-dark: #b84527;
-  --color-terracotta-light: #e89178;
-  --color-sage: #6b8e65;
-  --color-sage-dark: #4d6b48;
-
-  /* tier / training-zone palette from the design system (calm → intense) */
-  --color-z1: #b9c6b3;
-  --color-z2: #6b8e65;
-  --color-z3: #e89178;
-  --color-z4: #d85b3d;
-  --color-z5: #b84527;
-
-  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: var(--font-instrument), Georgia, "Times New Roman", serif;
-
-  --radius-sm: 8px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
-
-  --shadow-card: 0 1px 2px rgba(26, 22, 20, 0.04), 0 4px 16px rgba(26, 22, 20, 0.05);
-  --shadow-pop: 0 2px 4px rgba(26, 22, 20, 0.06), 0 12px 32px rgba(26, 22, 20, 0.1);
-
-  --ease-out: cubic-bezier(0.2, 0.7, 0.15, 1);
+  --shadow-pop: var(--shadow);
 }
 
-html {
-  -webkit-text-size-adjust: 100%;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    -webkit-tap-highlight-color: transparent;
+  }
+  * {
+    border-color: var(--line);
+  }
+  /* The name sits in the header, with no menu under it: no side padding, and
+     it stays on a phone (Inkrr hides it there, in favour of its tab bar). */
+  .wordmark {
+    display: block;
+    padding: 0;
+  }
+  /* Inkrr has a `.block` panel; here `block` is only Tailwind's display utility. */
+  .block {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .top-tools {
+    margin-left: 0;
+  }
 }
 
-body {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-/* Small uppercase tracked label — the marathon signature kicker. */
-.kicker {
-  font-family: var(--font-sans);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-size: 0.6875rem;
-  line-height: 1.1;
-  font-weight: 600;
-  color: var(--color-muted);
-}
-
-/* Editorial serif display. */
-.display {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.01em;
+/* Title face: page titles, dialog titles, tier letters, initials. */
+@utility display {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
   line-height: 1.05;
-}
-.display em,
-.italic-serif {
-  font-style: italic;
+  font-stretch: 85%;
 }
 
-::selection {
-  background: var(--color-terracotta);
-  color: #fff;
-}
-
-* {
-  border-color: var(--color-line);
+/* Small quiet label: field labels, counts, by-lines. */
+@utility caption {
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--muted);
 }

@@ -26,7 +26,7 @@ Every signed-in participant builds **their own ranking** by dragging items from
 the pool into tiers (S, A, B, …). Your placements are saved to your account and
 are independent of everyone else's.
 
-![Board — a shared cheese tier list, ranked per participant](screenshots/board.png)
+![Board — a shared pastry tier list, ranked per participant](screenshots/board.png)
 
 ## 4. Compare and see the verdict
 

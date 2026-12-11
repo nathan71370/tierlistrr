@@ -5,13 +5,13 @@ export function Label({
   className,
   ...props
 }: React.LabelHTMLAttributes<HTMLLabelElement>) {
-  return <label className={cn("kicker block mb-2", className)} {...props} />;
+  return <label className={cn("caption block mb-1.5", className)} {...props} />;
 }
 
 const fieldBase =
-  "w-full bg-paper border border-line rounded-[var(--radius-sm)] px-3.5 py-2.5 text-sm text-ink " +
-  "placeholder:text-muted/70 outline-none transition-colors " +
-  "focus:border-terracotta focus:ring-2 focus:ring-terracotta/15 focus:bg-surface";
+  "w-full bg-surface border border-line rounded-[10px] px-3.5 py-2.5 text-[15px] text-ink " +
+  "placeholder:text-muted outline-none transition-colors " +
+  "hover:border-muted focus:border-ink";
 
 export const Input = React.forwardRef<
   HTMLInputElement,
@@ -27,7 +27,7 @@ export const Textarea = React.forwardRef<
   return (
     <textarea
       ref={ref}
-      className={cn(fieldBase, "min-h-20 resize-y", className)}
+      className={cn(fieldBase, "min-h-24 resize-y", className)}
       {...props}
     />
   );
