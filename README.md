@@ -1,21 +1,22 @@
-# tierlistrr
+<div align="center">
 
-Create, share and rank **anything** as a tier list — cheeses, hot sauces,
-cocktails, movies… Each tier list is a shared subject: the creator adds the
-items, and **every signed-in participant builds their own ranking** by dragging
-items into tiers. Anyone can browse the results (read-only), compare each
-participant's ranking, and see the aggregated **average leaderboard**.
+<img src="public/icons/icon-192.png" width="96" alt="" />
 
-Self-hostable, no third-party account required, a single SQLite file for storage.
+# Tierlistrr
+
+**Rank anything as a tier list, together.**
+
+Cheeses, hot sauces, movies: the creator adds the items, every signed-in participant drags them into tiers, and everyone can compare the rankings and the average leaderboard.
 
 [![CI](https://github.com/nathan71370/tierlistrr/actions/workflows/ci.yml/badge.svg)](https://github.com/nathan71370/tierlistrr/actions/workflows/ci.yml)
-[![Publish Docker image](https://github.com/nathan71370/tierlistrr/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/nathan71370/tierlistrr/actions/workflows/docker-publish.yml)
-[![Latest release](https://img.shields.io/github/v/release/nathan71370/tierlistrr?sort=semver)](https://github.com/nathan71370/tierlistrr/releases)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Docker image](https://github.com/nathan71370/tierlistrr/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/nathan71370/tierlistrr/actions/workflows/docker-publish.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
-**[🔗 Live demo](https://tierlistrr.limperiam.com)** · [MIT License](./LICENSE) · PRs welcome
+<a href="https://buymeacoffee.com/AzRoDoRzA"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="40"></a>
 
-<a href="https://www.buymeacoffee.com/AzRoDoRzA" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="45"></a>
+</div>
+
+Self-hostable, no third-party account required, a single SQLite file for storage. **[Live demo](https://tierlistrr.limperiam.com)** · PRs welcome
 
 > 🌍 **Speak another language?** Adding one is the easiest way to contribute — no
 > code required, just a JSON file. See [_Add a language_](#internationalization)
@@ -290,9 +291,9 @@ find this useful, a ⭐ on the repo helps a lot.
 
 ## Support
 
-If tierlistrr saves you time, you can support development:
+Tierlistrr is free and stays that way. If it is useful to you, you can buy me a coffee.
 
-<a href="https://www.buymeacoffee.com/AzRoDoRzA" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="45"></a>
+<a href="https://buymeacoffee.com/AzRoDoRzA"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="48"></a>
 
 ## License
 
