@@ -1,44 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { AuthOptionsProvider } from "@/components/auth/AuthOptions";
 import { oidc } from "@/lib/auth/site";
+import { bootScript } from "inkrr";
+import "inkrr/fonts.css";
 import "./globals.css";
+import { InlineScript } from "@/components/InlineScript";
 import { PwaRegister } from "@/components/PwaRegister";
+import { APP } from "@/lib/theme";
 
-// Self-hosted to avoid any network dependency (Google Fonts is unreachable here).
-const inter = localFont({
-  src: "./fonts/inter-latin-wght-normal.woff2",
-  variable: "--font-inter",
-  weight: "100 900",
-  display: "swap",
-});
-
-const instrumentSerif = localFont({
-  src: [
-    {
-      path: "./fonts/instrument-serif-latin-400-normal.woff2",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "./fonts/instrument-serif-latin-400-italic.woff2",
-      weight: "400",
-      style: "italic",
-    },
-  ],
-  variable: "--font-instrument",
-  display: "swap",
-});
-
-export const metadata: Metadata = {
-  title: "Tierlistrr — crée tes tier lists",
-  description:
-    "Crée, visualise et range n'importe quelle tier list (fromages, sauces piquantes, cocktails…) en glissant les éléments.",
-  applicationName: "Tierlistrr",
-  appleWebApp: { capable: true, title: "Tierlistrr", statusBarStyle: "default" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("home");
+  return {
+    title: `Tierlistrr — ${t("footerTagline")}`,
+    description: t("heroSubtitle"),
+    applicationName: "Tierlistrr",
+    appleWebApp: { capable: true, title: "Tierlistrr", statusBarStyle: "default" },
+  };
+}
 
 // App-like feel on mobile: no pinch / double-tap zoom.
 export const viewport: Viewport = {
@@ -46,7 +26,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#f7f5f0",
+  themeColor: "#ffffff",
 };
 
 export default async function RootLayout({
@@ -56,14 +36,14 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   return (
-    <html
-      lang={locale}
-      className={`${inter.variable} ${instrumentSerif.variable} h-full`}
-    >
+    // suppressHydrationWarning: the inline script below sets data-theme before React loads.
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
+        {/* Light or dark before the first paint (the language comes from the server). */}
+        <InlineScript html={bootScript(APP, { lang: false })} />
       </head>
-      <body className="min-h-full flex flex-col bg-paper text-ink">
+      <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
           <AuthOptionsProvider
             value={{ oidc: oidc ? { name: oidc.name, only: oidc.only, autoSignIn: oidc.autoSignIn } : null }}

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Sparkles, Loader2 } from "lucide-react";
 import { generateItems } from "@/lib/actions";
 import { Modal } from "@/components/ui/Modal";
-import { Button } from "@/components/ui/Button";
+import { Button, chipClasses } from "@/components/ui/Button";
 import { Label, Input } from "@/components/ui/Field";
 import { cn } from "@/lib/utils";
 
@@ -47,7 +47,7 @@ export function GenerateItemsModal({
   return (
     <Modal open={open} onClose={onClose} title={t("title")}>
       <div className="space-y-5">
-        <p className="text-sm leading-relaxed text-ink-soft">
+        <p className="text-sm leading-relaxed text-muted">
           {t.rich("intro", { b: (c) => <strong>{c}</strong> })}
         </p>
 
@@ -70,12 +70,8 @@ export function GenerateItemsModal({
                 key={c}
                 type="button"
                 onClick={() => setCount(c)}
-                className={cn(
-                  "h-10 flex-1 rounded-full border text-sm font-semibold transition-colors",
-                  count === c
-                    ? "border-terracotta bg-terracotta text-white"
-                    : "border-line bg-surface text-ink-soft hover:border-ink/30",
-                )}
+                aria-pressed={count === c}
+                className={cn(chipClasses(count === c), "flex-1 tabular-nums")}
               >
                 {c}
               </button>
@@ -84,13 +80,13 @@ export function GenerateItemsModal({
         </div>
 
         {error ? (
-          <p className="rounded-[var(--radius-sm)] bg-terracotta/10 px-3 py-2 text-sm text-terracotta-dark">
+          <p className="rounded-[10px] bg-sunk px-3.5 py-2.5 text-sm font-semibold text-danger">
             {error}
           </p>
         ) : null}
 
-        <div className="flex items-center justify-between pt-1">
-          <span className="text-[11px] text-muted">{t("note")}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <span className="text-xs text-muted">{t("note")}</span>
           <div className="flex gap-2">
             <Button type="button" variant="ghost" onClick={onClose} disabled={pending}>
               {tc("cancel")}

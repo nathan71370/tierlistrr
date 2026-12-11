@@ -22,11 +22,7 @@ function SubmitButton() {
   );
 }
 
-export function CreateTierlistButton({
-  variant = "primary",
-}: {
-  variant?: "primary" | "secondary";
-}) {
+export function CreateTierlistButton() {
   const t = useTranslations("create");
   const th = useTranslations("home");
   const tc = useTranslations("common");
@@ -43,7 +39,7 @@ export function CreateTierlistButton({
 
   return (
     <>
-      <Button variant={variant} onClick={onClick}>
+      <Button onClick={onClick}>
         <Plus size={16} />
         {th("newList")}
       </Button>

@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Pencil } from "lucide-react";
+import { LogOut, Pencil } from "lucide-react";
 import { useSession, signOut, trySilentSignIn } from "@/lib/auth-client";
 import { useAuthOptions } from "./AuthOptions";
 import { Button } from "@/components/ui/Button";
@@ -38,19 +38,19 @@ export function HeaderAuth() {
   return (
     <>
       {loading ? (
-        <div className="h-9 w-28 animate-pulse rounded-full bg-cream-deep" />
+        <div className="h-[34px] w-24 animate-pulse rounded-[10px] bg-sunk motion-reduce:animate-none" />
       ) : user ? (
         <div className="flex items-center gap-2">
           {oidc?.only ? (
             // The provider owns the name: it is refreshed at each sign-in.
-            <span className="max-w-[100px] truncate text-sm text-ink-soft sm:max-w-[200px]">
+            <span className="max-w-[92px] truncate text-sm font-medium text-muted sm:max-w-[200px]">
               {user.name?.trim() || user.email.split("@")[0]}
             </span>
           ) : (
             <button
               onClick={() => setProfileOpen(true)}
               title={t("editName")}
-              className="group inline-flex max-w-[100px] items-center gap-1.5 text-sm text-ink-soft hover:text-ink sm:max-w-[200px]"
+              className="group inline-flex max-w-[92px] items-center gap-1.5 text-sm font-medium text-muted hover:text-ink sm:max-w-[200px]"
             >
               <span className="truncate">{user.name?.trim() || user.email.split("@")[0]}</span>
               <Pencil size={13} className="shrink-0 opacity-60 transition group-hover:opacity-100" />
@@ -60,6 +60,9 @@ export function HeaderAuth() {
             size="sm"
             variant="secondary"
             disabled={signingOut}
+            // On a phone the header only has room for the icon.
+            aria-label={t("signOut")}
+            className="max-sm:w-[34px] max-sm:px-0"
             onClick={() =>
               startSignOut(async () => {
                 // Through the OIDC provider the page leaves to sign out there too.
@@ -67,7 +70,8 @@ export function HeaderAuth() {
               })
             }
           >
-            {t("signOut")}
+            <LogOut size={15} className="sm:hidden" />
+            <span className="max-sm:hidden">{t("signOut")}</span>
           </Button>
           <ProfileModal
             open={profileOpen}

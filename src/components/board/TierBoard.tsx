@@ -23,9 +23,9 @@ import {
   Trophy,
 } from "lucide-react";
 import { savePlacements, addTier } from "@/lib/actions";
-import { groupByPlacement, toPlacements, type Groups, type PlacementMap } from "@/lib/board";
+import { groupByPlacement, inkOn, toPlacements, type Groups, type PlacementMap } from "@/lib/board";
 import { POOL_ID, CONSENSUS_ID } from "@/lib/constants";
-import { Button, buttonClasses } from "@/components/ui/Button";
+import { Button, buttonClasses, chipClasses } from "@/components/ui/Button";
 import { SignInModal } from "@/components/auth/SignInModal";
 import { ItemThumb } from "./ItemTile";
 import { AddItemModal } from "./AddItemModal";
@@ -71,6 +71,7 @@ export function TierBoard({
   const t = useTranslations("board");
   const tc = useTranslations("common");
   const th = useTranslations("header");
+  const thome = useTranslations("home");
   const router = useRouter();
   const [tiers, setTiers] = useState<Tier[]>(initialTiers);
   const [groups, setGroups] = useState<Groups>(() =>
@@ -160,32 +161,32 @@ export function TierBoard({
   const viewedLabel = participants.find((p) => p.userId === viewedUserId)?.label;
 
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-8">
+    <main className="mx-auto w-full max-w-[860px] flex-1 px-4 py-6 sm:px-5 sm:py-8">
       {/* Header */}
       <div className="mb-5">
         <Link href="/" className={cn(buttonClasses("secondary", "sm"))}>
           <ArrowLeft size={15} /> {t("backToLists")}
         </Link>
-        <div className="mt-4 flex flex-col gap-5 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <h1 className="display text-4xl text-ink sm:text-5xl">{tierlist.title}</h1>
+            <h1 className="display text-[clamp(26px,3.2vw,36px)] [overflow-wrap:anywhere]">{tierlist.title}</h1>
             {ownerLabel ? (
-              <p className="kicker mt-2">par {ownerLabel}</p>
+              <p className="caption mt-2">{thome("by", { name: ownerLabel })}</p>
             ) : null}
             {tierlist.description ? (
-              <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">
+              <p className="mt-2 text-muted">
                 {tierlist.description}
               </p>
             ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {pendingImages > 0 ? (
-              <span className="kicker inline-flex items-center gap-1.5 text-terracotta">
+              <span className="caption inline-flex items-center gap-1.5">
                 <Loader2 size={12} className="animate-spin" />
                 {t("imagesGenerating", { count: pendingImages })}
               </span>
             ) : saving ? (
-              <span className="kicker inline-flex items-center gap-1.5">
+              <span className="caption inline-flex items-center gap-1.5">
                 <Loader2 size={12} className="animate-spin" /> {tc("saving")}
               </span>
             ) : null}
@@ -218,16 +219,12 @@ export function TierBoard({
       {/* Participant selector */}
       {participants.length > 0 || consensusAvailable ? (
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <span className="kicker mr-1">{t("rankingOf")}</span>
+          <span className="caption mr-1">{t("rankingOf")}</span>
           {consensusAvailable ? (
             <button
               onClick={() => selectParticipant(CONSENSUS_ID)}
-              className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold transition-colors",
-                isConsensus
-                  ? "border-terracotta bg-terracotta text-white"
-                  : "border-terracotta/40 bg-surface text-terracotta hover:bg-terracotta/10",
-              )}
+              aria-pressed={isConsensus}
+              className={chipClasses(isConsensus)}
             >
               <Trophy size={13} /> {t("average")}
             </button>
@@ -236,12 +233,8 @@ export function TierBoard({
             <button
               key={p.userId}
               onClick={() => selectParticipant(p.userId)}
-              className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold transition-colors",
-                p.userId === viewedUserId
-                  ? "border-ink bg-ink text-paper"
-                  : "border-line bg-surface text-ink-soft hover:border-ink/30",
-              )}
+              aria-pressed={p.userId === viewedUserId}
+              className={chipClasses(p.userId === viewedUserId)}
             >
               {p.isYou ? t("you") : p.label}
               {p.isOwner ? <span className="opacity-60">· {t("creatorTag")}</span> : null}
@@ -252,11 +245,11 @@ export function TierBoard({
 
       {/* Edit / read-only state banner */}
       {canEdit ? null : isAuthed ? (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-line bg-cream-deep px-4 py-3">
-          <span className="inline-flex items-center gap-2 text-sm text-ink-soft">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-sunk px-4 py-3">
+          <span className="inline-flex items-center gap-2 text-sm">
             {isConsensus ? (
               <>
-                <Trophy size={15} className="text-terracotta" />{" "}
+                <Trophy size={15} className="shrink-0" />{" "}
                 {t.rich("readOnlyConsensus", { b: (c) => <strong>{c}</strong> })}
               </>
             ) : (
@@ -276,8 +269,8 @@ export function TierBoard({
           ) : null}
         </div>
       ) : (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-line bg-cream-deep px-4 py-3">
-          <span className="inline-flex items-center gap-2 text-sm text-ink-soft">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-sunk px-4 py-3">
+          <span className="inline-flex items-center gap-2 text-sm">
             <Eye size={15} /> {t("readOnlySignedOut")}
           </span>
           <Button size="sm" onClick={() => setSignInOpen(true)}>
@@ -288,24 +281,25 @@ export function TierBoard({
 
       {/* Tiers */}
       <DragDropContext onDragEnd={onDragEnd}>
-        <div className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface shadow-[var(--shadow-card)]">
+        <div className="overflow-hidden rounded-[14px] bg-surface">
           {tiers.map((tier) => (
-            <div key={tier.id} className="flex border-b border-line last:border-b-0">
+            <div key={tier.id} className="flex border-b border-paper last:border-b-0">
               <button
                 onClick={() => isOwner && setEditTier(tier)}
                 className={cn(
                   "flex w-[68px] shrink-0 items-center justify-center px-2 py-3 text-center transition sm:w-24",
                   isOwner ? "hover:brightness-105" : "cursor-default",
                 )}
-                style={{ backgroundColor: tier.color }}
+                // The colour is the list's own; the letter takes whichever ink reads on it.
+                style={{ backgroundColor: tier.color, color: inkOn(tier.color) }}
                 title={isOwner ? t("editTierTitle") : undefined}
               >
                 <span className="flex flex-col items-center gap-1">
-                  <span className="display break-words text-3xl leading-none text-white drop-shadow-sm">
+                  <span className="display text-[28px] [overflow-wrap:anywhere]">
                     {tier.label}
                   </span>
                   {tier.countsInAverage ? null : (
-                    <span className="text-[10px] font-semibold uppercase leading-tight tracking-wide text-white/75">
+                    <span className="text-[10px] font-semibold uppercase leading-tight tracking-wide opacity-75">
                       {t("outOfAverage")}
                     </span>
                   )}
@@ -318,7 +312,7 @@ export function TierBoard({
                     {...provided.droppableProps}
                     className={cn(
                       "flex min-h-[100px] flex-1 flex-wrap content-start gap-2.5 p-2.5 transition-colors",
-                      snapshot.isDraggingOver ? "bg-cream-deep" : "bg-surface",
+                      snapshot.isDraggingOver && "bg-sunk",
                     )}
                   >
                     {(groups[tier.id] ?? []).map((item, idx) => (
@@ -358,12 +352,17 @@ export function TierBoard({
         ) : null}
 
         {/* Pool */}
-        <div className="mt-9">
-          <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="kicker">{t("toRank")}</h2>
-            <span className="text-[11px] text-muted">
-              {t("waiting", { count: pool.length })}
-            </span>
+        <div className="mt-8">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="display text-[19px]">{t("toRank")}</h2>
+            {canEdit && pool.length > 0 ? (
+              // The one coloured element: what is left for you to rank.
+              <span className="sticker">{t("waiting", { count: pool.length })}</span>
+            ) : (
+              <span className="text-[13px] text-muted tabular-nums">
+                {t("waiting", { count: pool.length })}
+              </span>
+            )}
           </div>
           <Droppable droppableId={POOL_ID} direction="horizontal" isDropDisabled={!canEdit}>
             {(provided, snapshot) => (
@@ -371,10 +370,8 @@ export function TierBoard({
                 ref={provided.innerRef}
                 {...provided.droppableProps}
                 className={cn(
-                  "flex min-h-[116px] flex-wrap content-start gap-2.5 rounded-[var(--radius-lg)] border border-dashed p-3.5 transition-colors",
-                  snapshot.isDraggingOver
-                    ? "border-terracotta bg-cream-deep"
-                    : "border-line bg-surface/50",
+                  "flex min-h-[116px] flex-wrap content-start gap-2.5 rounded-[14px] border border-dashed p-3 transition-colors",
+                  snapshot.isDraggingOver ? "border-ink bg-surface" : "border-line",
                 )}
               >
                 {pool.length === 0 && !snapshot.isDraggingOver ? (
@@ -476,14 +473,14 @@ function DraggableItem({
         >
           <div
             className={cn(
-              "overflow-hidden rounded-[var(--radius-sm)] shadow-[var(--shadow-card)] ring-1 ring-line/70 transition",
-              (canEdit || onClick) && "group-hover:ring-ink/30 group-hover:shadow-[var(--shadow-pop)]",
-              snapshot.isDragging && "ring-terracotta shadow-[var(--shadow-pop)] rotate-2",
+              "overflow-hidden rounded-[10px] ring-1 ring-line transition",
+              (canEdit || onClick) && "group-hover:ring-ink",
+              snapshot.isDragging && "ring-ink shadow-pop rotate-2",
             )}
           >
             <ItemThumb item={item} />
           </div>
-          <span className="mt-1.5 w-full truncate text-center text-[11px] leading-tight text-ink-soft">
+          <span className="mt-1.5 w-full truncate text-center text-[11px] font-medium leading-tight">
             {item.name}
           </span>
         </div>

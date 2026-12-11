@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { ImagePlus, Sparkles, Upload } from "lucide-react";
 import { addItem } from "@/lib/actions";
 import { Modal } from "@/components/ui/Modal";
-import { Button } from "@/components/ui/Button";
+import { Button, chipClasses } from "@/components/ui/Button";
 import { Label, Input } from "@/components/ui/Field";
 import { cn } from "@/lib/utils";
 
@@ -96,12 +96,8 @@ export function AddItemModal({
                 key={m.key}
                 type="button"
                 onClick={() => setMode(m.key)}
-                className={cn(
-                  "inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full border text-[13px] font-semibold transition-colors",
-                  mode === m.key
-                    ? "border-terracotta bg-terracotta text-white"
-                    : "border-line bg-surface text-ink-soft hover:border-ink/30",
-                )}
+                aria-pressed={mode === m.key}
+                className={cn(chipClasses(mode === m.key), "flex-1")}
               >
                 {m.icon}
                 {m.label}
@@ -110,22 +106,22 @@ export function AddItemModal({
           </div>
 
           {mode === "ai" ? (
-            <p className="rounded-[var(--radius-sm)] bg-cream-deep px-3 py-2.5 text-sm text-ink-soft">
+            <p className="rounded-[10px] bg-sunk px-3.5 py-3 text-sm">
               {t("aiNote")}
             </p>
           ) : null}
 
           {mode === "upload" ? (
-            <label className="flex cursor-pointer items-center gap-4 rounded-[var(--radius-md)] border border-dashed border-line bg-paper px-4 py-3 hover:border-terracotta">
+            <label className="flex cursor-pointer items-center gap-4 rounded-[14px] border border-dashed border-line px-4 py-3 hover:border-ink">
               {preview ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={preview} alt="" className="h-16 w-16 rounded-[var(--radius-sm)] object-cover" />
+                <img src={preview} alt="" className="h-16 w-16 rounded-[10px] object-cover" />
               ) : (
-                <span className="grid h-16 w-16 place-items-center rounded-[var(--radius-sm)] bg-cream-deep text-muted">
+                <span className="grid h-16 w-16 place-items-center rounded-[10px] bg-sunk text-muted">
                   <ImagePlus size={22} />
                 </span>
               )}
-              <span className="text-sm text-ink-soft">
+              <span className="text-sm font-medium">
                 {preview ? t("uploadChange") : t("uploadChoose")}
               </span>
               <input
@@ -147,10 +143,10 @@ export function AddItemModal({
           ) : null}
         </div>
 
-        {error ? <p className="text-sm text-terracotta">{error}</p> : null}
+        {error ? <p className="text-sm font-semibold text-danger">{error}</p> : null}
 
-        <div className="flex items-center justify-between pt-1">
-          <span className="kicker">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <span className="caption">
             {added > 0 ? t("added", { count: added }) : t("addTip")}
           </span>
           <div className="flex gap-2">

@@ -69,7 +69,7 @@ export function EditTierModal({
                 onClick={() => setColor(c)}
                 aria-label={c}
                 className={cn(
-                  "h-9 w-9 rounded-[var(--radius-sm)] ring-2 ring-offset-2 ring-offset-surface transition",
+                  "h-9 w-9 rounded-[10px] ring-2 ring-offset-2 ring-offset-paper transition",
                   color.toLowerCase() === c.toLowerCase()
                     ? "ring-ink"
                     : "ring-transparent hover:ring-line",
@@ -83,7 +83,7 @@ export function EditTierModal({
           <label className="flex cursor-pointer items-start gap-2.5">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 shrink-0 accent-terracotta"
+              className="mt-0.5 h-4 w-4 shrink-0 accent-ink"
               checked={countsInAverage}
               onChange={(e) => setCountsInAverage(e.target.checked)}
             />
@@ -91,13 +91,13 @@ export function EditTierModal({
               <span className="block text-sm font-semibold text-ink">
                 {t("countsInAverageLabel")}
               </span>
-              <span className="block text-[13px] leading-snug text-ink-soft">
+              <span className="block text-[13px] leading-snug text-muted">
                 {t("countsInAverageHint")}
               </span>
             </span>
           </label>
         </div>
-        <div className="flex items-center justify-between pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <Button type="button" variant="danger" onClick={remove} disabled={pending}>
             <Trash2 size={15} />
             {tc("delete")}

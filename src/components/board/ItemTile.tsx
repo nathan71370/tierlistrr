@@ -18,11 +18,11 @@ function Initials({
   return (
     <div
       className={cn(
-        "relative grid h-[72px] w-[72px] place-items-center bg-cream-deep text-ink-soft",
+        "relative grid h-[72px] w-[72px] place-items-center bg-sunk text-ink",
         className,
       )}
     >
-      <span className="display text-2xl italic">{initials(name)}</span>
+      <span className="display text-2xl">{initials(name)}</span>
       {children}
     </div>
   );
@@ -40,9 +40,9 @@ export function ItemThumb({
   if (!item.imagePath || failed) {
     const pending = item.imageStatus === "pending";
     return (
-      <Initials name={item.name} className={cn(pending && "animate-pulse", className)}>
+      <Initials name={item.name} className={cn(pending && "animate-pulse motion-reduce:animate-none", className)}>
         {pending ? (
-          <span className="absolute bottom-1 right-1 grid h-5 w-5 place-items-center rounded-full bg-surface/90 text-terracotta shadow-sm">
+          <span className="absolute bottom-1 right-1 grid h-5 w-5 place-items-center rounded-full bg-paper text-ink">
             <Loader2 size={12} className="animate-spin" />
           </span>
         ) : null}
@@ -57,7 +57,7 @@ export function ItemThumb({
       draggable={false}
       loading="lazy"
       onError={() => setFailed(true)}
-      className={cn("h-[72px] w-[72px] bg-cream-deep object-cover", className)}
+      className={cn("h-[72px] w-[72px] bg-sunk object-cover", className)}
     />
   );
 }

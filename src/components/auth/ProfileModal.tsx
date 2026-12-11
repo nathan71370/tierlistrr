@@ -43,7 +43,7 @@ export function ProfileModal({
   return (
     <Modal open={open} onClose={onClose} title={t("title")}>
       <form onSubmit={save} className="space-y-4">
-        <p className="text-sm text-ink-soft">{t("loggedInAs", { email })}</p>
+        <p className="text-sm text-muted">{t("loggedInAs", { email })}</p>
         <div>
           <Label htmlFor="profile-name">{t("nameLabel")}</Label>
           <Input
@@ -53,9 +53,9 @@ export function ProfileModal({
             placeholder={t("namePlaceholder")}
             onChange={(e) => setName(e.target.value)}
           />
-          <p className="mt-1.5 text-[11px] text-muted">{t("nameHint")}</p>
+          <p className="mt-1.5 text-xs text-muted">{t("nameHint")}</p>
         </div>
-        {error ? <p className="text-sm text-terracotta">{error}</p> : null}
+        {error ? <p className="text-sm font-semibold text-danger">{error}</p> : null}
         <div className="flex justify-end gap-2 pt-1">
           <Button type="button" variant="ghost" onClick={onClose}>
             {tc("cancel")}

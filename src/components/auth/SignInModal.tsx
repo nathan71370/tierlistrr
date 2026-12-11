@@ -90,7 +90,7 @@ export function SignInModal({
       {oidc?.only ? (
         <div className="space-y-4">
           {/* Only shown when the direct journey could not start. */}
-          <p className="text-sm text-terracotta">{error ?? t("errorProvider")}</p>
+          <p className="text-sm font-semibold text-danger">{error ?? t("errorProvider")}</p>
           <div className="flex justify-end">
             <Button type="button" disabled={leaving} onClick={viaProvider}>
               {leaving ? t("redirecting", { provider: oidc.name }) : t("continueWith", { provider: oidc.name })}
@@ -104,10 +104,10 @@ export function SignInModal({
               <Button type="button" className="w-full" disabled={leaving} onClick={viaProvider}>
                 {leaving ? t("redirecting", { provider: oidc.name }) : t("continueWith", { provider: oidc.name })}
               </Button>
-              <p className="kicker text-center">{t("orByEmail")}</p>
+              <p className="caption text-center">{t("orByEmail")}</p>
             </>
           ) : null}
-          <p className="text-sm leading-relaxed text-ink-soft">{t("emailIntro")}</p>
+          <p className="text-sm text-muted">{t("emailIntro")}</p>
           <div>
             <Label htmlFor="signin-email">{t("emailLabel")}</Label>
             <Input
@@ -120,7 +120,7 @@ export function SignInModal({
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
-          {error ? <p className="text-sm text-terracotta">{error}</p> : null}
+          {error ? <p className="text-sm font-semibold text-danger">{error}</p> : null}
           <div className="flex justify-end gap-2 pt-1">
             <Button type="button" variant="ghost" onClick={close}>
               {tc("cancel")}
@@ -132,8 +132,8 @@ export function SignInModal({
         </form>
       ) : (
         <form onSubmit={verify} className="space-y-4">
-          <p className="flex items-center gap-2 text-sm text-ink-soft">
-            <MailCheck size={16} className="text-sage" />
+          <p className="flex items-center gap-2 text-sm text-muted">
+            <MailCheck size={16} className="shrink-0" />
             {t("codeSentTo", { email })}
           </p>
           <div>
@@ -146,15 +146,15 @@ export function SignInModal({
               autoFocus
               required
               placeholder="123456"
-              className="text-center text-lg tracking-[0.4em]"
+              className="text-center text-lg tracking-[0.4em] tabular-nums"
               onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
             />
           </div>
-          {error ? <p className="text-sm text-terracotta">{error}</p> : null}
+          {error ? <p className="text-sm font-semibold text-danger">{error}</p> : null}
           <div className="flex items-center justify-between pt-1">
             <button
               type="button"
-              className="kicker hover:text-ink"
+              className="caption underline decoration-muted underline-offset-[3px] hover:text-ink"
               onClick={() => {
                 setStep("email");
                 setCode("");
