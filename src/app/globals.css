@@ -45,12 +45,6 @@
     display: block;
     padding: 0;
   }
-  /* Inkrr has a `.block` panel; here `block` is only Tailwind's display utility. */
-  .block {
-    padding: 0;
-    border-radius: 0;
-    background: none;
-  }
   .top-tools {
     margin-left: 0;
   }

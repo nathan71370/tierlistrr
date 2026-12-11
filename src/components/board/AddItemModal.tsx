@@ -113,7 +113,7 @@ export function AddItemModal({
 
           {mode === "upload" ? (
             <label className="flex cursor-pointer items-center gap-4 rounded-[14px] border border-dashed border-line px-4 py-3 hover:border-ink">
-              {preview ? (
+              {preview?.startsWith("blob:") ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={preview} alt="" className="h-16 w-16 rounded-[10px] object-cover" />
               ) : (

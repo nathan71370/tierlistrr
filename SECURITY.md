@@ -29,10 +29,10 @@ stay anonymous.
 
 A few deployment notes that prevent the most common issues:
 
-- **Always set `BETTER_AUTH_SECRET`** to a strong random value in production
-  (`openssl rand -base64 32`). The default is insecure and for local dev only.
-- **Set `BETTER_AUTH_URL`** to your public origin behind a reverse proxy, so
-  cookies and CSRF checks work correctly.
+- **Set `APP_URL`** to your public origin behind a reverse proxy, so cookies
+  and same-origin checks work correctly.
+- **Keep `OIDC_CLIENT_SECRET` private** if you use single sign-on: it also
+  protects the sign-in cookie. Rotate it at your provider if it leaks.
 - Use `WHITELIST_HOST_FILE` (a text file of allowed emails / `@domains`) to
   restrict who can sign in if your instance isn't meant to be open. A path that
   is set but unreadable — or a file with no entry — refuses every sign-in rather
