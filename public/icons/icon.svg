@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#000"/>
+  <g transform="translate(256 256) scale(1) translate(-256 -256)">
+    <!-- three tiers, the top one holds the pick -->
+    <rect x="96" y="112" width="320" height="76" rx="20" fill="#fff"/>
+    <rect x="96" y="218" width="250" height="76" rx="20" fill="#fff"/>
+    <rect x="96" y="324" width="180" height="76" rx="20" fill="#fff"/>
+    <!-- the sticker -->
+    <g transform="translate(388 322) rotate(-7)"><rect x="-50" y="-50" width="100" height="100" rx="25" fill="#f5b921"/></g>
+  </g>
+</svg>

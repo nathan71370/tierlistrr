@@ -2,7 +2,7 @@
 // Prudent par construction : seuls les fichiers hashés (immuables) et les icônes
 // sont mis en cache. Tout le reste (pages, API) part toujours sur le réseau ;
 // une page hors-ligne sert de secours aux navigations qui échouent.
-const CACHE = 'tierlistrr-v2';
+const CACHE = 'tierlistrr-v3';
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [OFFLINE_URL, '/icons/icon-192.png', '/icons/icon-512.png'];
 
