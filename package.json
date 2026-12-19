@@ -19,7 +19,7 @@
     "next": "16.5.1",
     "next-intl": "^4.17.2",
     "nodemailer": "^10.6.6",
-    "oidc-app-auth": "https://github.com/nathan71370/oidc-app-auth/archive/refs/tags/v0.3.0.tar.gz",
+    "oidc-app-auth": "https://github.com/nathan71370/oidc-app-auth/archive/refs/tags/v0.4.0.tar.gz",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwind-merge": "^3.7.3"

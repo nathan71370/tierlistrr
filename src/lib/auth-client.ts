@@ -6,7 +6,8 @@ import { AUTO_TRIED_COOKIE } from "@/lib/oidc/flow";
 export type SessionUser = { id: string; name: string; email: string };
 
 type Snapshot = {
-  data: { user: SessionUser } | null;
+  /** `accountHref`: the provider's account page through /auth/account, when the session came from one that has it. */
+  data: { user: SessionUser; accountHref: string | null } | null;
   /** No answer yet. */
   isPending: boolean;
   /** Asking again while an earlier answer is still shown. */
@@ -36,13 +37,21 @@ export function refreshSession(): Promise<void> {
   inFlight = fetch("/api/auth/session", { cache: "no-store", credentials: "same-origin" })
     .then(async (response) => {
       if (!response.ok) throw new Error(String(response.status));
-      const body = (await response.json()) as { user: SessionUser | null; refusal: string | null };
+      const body = (await response.json()) as {
+        user: SessionUser | null;
+        refusal: string | null;
+        accountHref?: string | null;
+      };
       // Signed in at the provider, but no account here may be theirs: say why.
       if (body.refusal && window.location.pathname !== "/sign-in-error") {
         leaveFor("/api/auth/refused");
         return;
       }
-      publish({ data: body.user ? { user: body.user } : null, isPending: false, isRefetching: false });
+      publish({
+        data: body.user ? { user: body.user, accountHref: body.accountHref ?? null } : null,
+        isPending: false,
+        isRefetching: false,
+      });
     })
     .catch(() => {
       // Unreachable: keep what was known rather than signing the page out.

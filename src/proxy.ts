@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { oidcProxy } from "oidc-app-auth/next";
 import { oidcAuth } from "@/lib/auth/oidc";
 
-// With an OIDC provider configured, this serves /auth/login, /auth/callback
-// and /auth/logout and renews the provider's session (a page cannot write
+// With an OIDC provider configured, this serves /auth/login, /auth/callback,
+// /auth/logout and /auth/account and renews the provider's session (a page cannot write
 // cookies). Every page stays readable without signing in.
 const withProvider = oidcAuth ? oidcProxy(oidcAuth, { public: () => true }) : null;
 
