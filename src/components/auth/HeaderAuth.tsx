@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { LogOut, Pencil } from "lucide-react";
+import { LogOut, Pencil, UserRound } from "lucide-react";
 import { useSession, signOut, trySilentSignIn } from "@/lib/auth-client";
 import { useAuthOptions } from "./AuthOptions";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClasses } from "@/components/ui/Button";
+import { accountLink } from "@/lib/oidc/flow";
+import { cn } from "@/lib/utils";
 import { SignInModal, useBeginSignIn } from "./SignInModal";
 import { ProfileModal } from "./ProfileModal";
 
@@ -14,6 +16,7 @@ export function HeaderAuth() {
   const t = useTranslations("header");
   const { data, isPending, isRefetching } = useSession();
   const router = useRouter();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [signingOut, startSignOut] = useTransition();
@@ -40,21 +43,34 @@ export function HeaderAuth() {
       {loading ? (
         <div className="h-[34px] w-24 animate-pulse rounded-[10px] bg-sunk motion-reduce:animate-none" />
       ) : user ? (
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           {oidc?.only ? (
             // The provider owns the name: it is refreshed at each sign-in.
-            <span className="max-w-[92px] truncate text-sm font-medium text-muted sm:max-w-[200px]">
+            <span className="max-w-[92px] min-w-0 truncate text-sm font-medium text-muted sm:max-w-[200px]">
               {user.name?.trim() || user.email.split("@")[0]}
             </span>
           ) : (
             <button
               onClick={() => setProfileOpen(true)}
               title={t("editName")}
-              className="group inline-flex max-w-[92px] items-center gap-1.5 text-sm font-medium text-muted hover:text-ink sm:max-w-[200px]"
+              className="group inline-flex max-w-[92px] min-w-0 items-center gap-1.5 text-sm font-medium text-muted hover:text-ink sm:max-w-[200px]"
             >
               <span className="truncate">{user.name?.trim() || user.email.split("@")[0]}</span>
               <Pencil size={13} className="shrink-0 opacity-60 transition group-hover:opacity-100" />
             </button>
+          )}
+          {data?.accountHref && (
+            // A plain link: /auth/account is served by the proxy and leaves
+            // for the provider's account page, which links back here.
+            <a
+              href={accountLink(data.accountHref, pathname)}
+              aria-label={t("account")}
+              title={t("account")}
+              className={cn(buttonClasses("secondary", "sm"), "shrink-0 max-sm:w-[34px] max-sm:px-0")}
+            >
+              <UserRound size={15} className="sm:hidden" />
+              <span className="max-sm:hidden">{t("account")}</span>
+            </a>
           )}
           <Button
             size="sm"
@@ -62,7 +78,7 @@ export function HeaderAuth() {
             disabled={signingOut}
             // On a phone the header only has room for the icon.
             aria-label={t("signOut")}
-            className="max-sm:w-[34px] max-sm:px-0"
+            className="shrink-0 max-sm:w-[34px] max-sm:px-0"
             onClick={() =>
               startSignOut(async () => {
                 // Through the OIDC provider the page leaves to sign out there too.

@@ -228,6 +228,11 @@ How it behaves:
   token expires. The session lives in an encrypted cookie, one per device.
 - **Sign-out** also signs out at the provider when it advertises an
   `end_session_endpoint`, then comes back to the app.
+- **My account**: when the provider announces its own account page
+  (`account_endpoint` in its discovery document, on the issuer's origin), the
+  header shows a "My account" link for people signed in through it. It goes
+  through `/auth/account`, which redirects to that page and lets it link back.
+  With any other provider, and for emailed-code sessions, there is no link.
 - The name, picture and email come from the provider at each sign-in.
 - An account is only created for an address the provider presents as verified
   (`email_verified`).

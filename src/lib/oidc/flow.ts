@@ -31,3 +31,24 @@ export async function signUpRefusal(
   if (!(await isEmailAllowed(user.email))) return "EMAIL_NOT_ALLOWED";
   return null;
 }
+
+/**
+ * The "My account" link handed to the page, or null. Only for a session opened
+ * through the OIDC provider, and only when that provider announces an account
+ * page: with any other provider `/auth/account` answers 404.
+ */
+export async function accountHrefFor(
+  via: "provider" | "code" | null,
+  accountUrl: (() => Promise<string | null>) | undefined,
+): Promise<string | null> {
+  if (via !== "provider" || !accountUrl) return null;
+  try {
+    return (await accountUrl()) ? "/auth/account" : null;
+  } catch {
+    return null;
+  }
+}
+
+/** That link, coming back to `path` (the page the person is on). */
+export const accountLink = (accountHref: string, path: string): string =>
+  path && path !== "/" ? `${accountHref}?next=${encodeURIComponent(path)}` : accountHref;

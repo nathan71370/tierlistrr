@@ -13,6 +13,7 @@
   "header": {
     "signIn": "Sign in",
     "signOut": "Sign out",
+    "account": "My account",
     "editName": "Edit your name"
   },
   "home": {

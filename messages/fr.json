@@ -13,6 +13,7 @@
   "header": {
     "signIn": "Se connecter",
     "signOut": "Déconnexion",
+    "account": "Mon compte",
     "editName": "Modifier ton nom"
   },
   "home": {
