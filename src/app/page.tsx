@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { getAllTierlists } from "@/lib/data";
 import { getCurrentSession } from "@/lib/session";
+import { readHomeUrl } from "@/lib/home";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CreateTierlistButton } from "@/components/CreateTierlistButton";
 import { TierlistCard } from "@/components/TierlistCard";
@@ -14,6 +15,8 @@ export default async function Home() {
     getTranslations("home"),
   ]);
   const currentUserId = session?.user?.id ?? null;
+  // Read at each request; the home button is for signed-in people only.
+  const homeHref = readHomeUrl(process.env);
 
   // The titles carry emphasis tags; in this look the type itself does the work.
   const richTags = {
@@ -23,7 +26,7 @@ export default async function Home() {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader homeHref={currentUserId ? homeHref : null} />
       <main className="mx-auto w-full max-w-[860px] flex-1 px-4 py-7 sm:px-5 sm:py-9">
         <section className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div className="max-w-xl">

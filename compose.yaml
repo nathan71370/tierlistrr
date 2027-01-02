@@ -45,6 +45,8 @@ services:
       OIDC_SCOPES: "${OIDC_SCOPES:-}"
       OIDC_ONLY: "${OIDC_ONLY:-}"
       OIDC_AUTO_SIGN_IN: "${OIDC_AUTO_SIGN_IN:-}"
+      # Optional home button in the header, leading to a start page of your apps.
+      HOME_URL: "${HOME_URL:-}"
       # Email OTP delivery (e.g. Gmail: smtp.gmail.com + app password).
       SMTP_HOST: "${SMTP_HOST:-}"
       SMTP_PORT: "${SMTP_PORT:-587}"

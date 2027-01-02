@@ -3,8 +3,8 @@
 import { useMemo, useTransition } from "react";
 import { useLocale } from "next-intl";
 import { useRouter } from "next/navigation";
-import { createTheme, type LangStore } from "inkrr";
-import { LangToggle, ThemeToggle } from "inkrr/react";
+import { createTheme, type LangStore } from "@azrodorza/inkrr";
+import { HomeLink, LangToggle, ThemeToggle } from "@azrodorza/inkrr/react";
 import { setLocale } from "@/i18n/actions";
 import type { Locale } from "@/i18n/config";
 import { APP } from "@/lib/theme";
@@ -13,8 +13,11 @@ import { APP } from "@/lib/theme";
 // applies it before the first paint.
 const theme = createTheme(APP);
 
-/** The two round header buttons: language first, then light/dark. */
-export function HeaderTools() {
+/**
+ * The round header buttons: language, then light/dark. With `homeHref`, a home
+ * link comes first (see HOME_URL in the README).
+ */
+export function HeaderTools({ homeHref }: { homeHref?: string | null }) {
   const locale = useLocale() as Locale;
   const router = useRouter();
   const [, start] = useTransition();
@@ -36,6 +39,7 @@ export function HeaderTools() {
 
   return (
     <div className="top-tools">
+      {homeHref ? <HomeLink href={homeHref} lang={locale} /> : null}
       <LangToggle lang={lang} />
       <ThemeToggle theme={theme} lang={locale} />
     </div>

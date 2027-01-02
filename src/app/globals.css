@@ -1,7 +1,7 @@
 @import "tailwindcss";
 /* Inkrr is the look (neutral black and white, Bricolage Grotesque + Figtree,
    light and dark). It goes in the base layer so that utilities still win. */
-@import "inkrr/base.css" layer(base);
+@import "@azrodorza/inkrr/base.css" layer(base);
 
 /*
   The one marked element of this app: the count of items still waiting to be
