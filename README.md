@@ -120,6 +120,7 @@ reached through a domain.
 | `OIDC_SCOPES` | Scopes to request, space-separated | `openid profile email` |
 | `OIDC_ONLY` | `true` = the provider is the only way in (no emailed code) | `false` |
 | `OIDC_AUTO_SIGN_IN` | `true` = visitors already signed in at the provider are signed in here without a click | `false` |
+| `HOME_URL` | Address of a start page listing your apps: signed-in people get a home button in the header that leads there. No button without it | — |
 | `DATA_DIR` | Directory for the SQLite database **and** uploaded images | `./data` |
 | `DATABASE_URL` | Explicit libSQL URL (e.g. `file:/var/lib/tierlistrr/app.db`) | derived from `DATA_DIR` |
 | `PORT` | HTTP port | `3000` |

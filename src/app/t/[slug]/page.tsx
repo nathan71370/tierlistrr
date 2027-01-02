@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getTierlistView } from "@/lib/data";
 import { getCurrentSession } from "@/lib/session";
 import { isAiConfigured } from "@/lib/ai";
+import { readHomeUrl } from "@/lib/home";
 import { SiteHeader } from "@/components/SiteHeader";
 import { TierBoard } from "@/components/board/TierBoard";
 
@@ -21,12 +22,15 @@ export default async function TierlistPage({
   const session = await getCurrentSession();
   const currentUserId = session?.user?.id ?? null;
 
+  // Read at each request; the home button is for signed-in people only.
+  const homeHref = readHomeUrl(process.env);
+
   const view = await getTierlistView(slug, { currentUserId, requestedUserId });
   if (!view) notFound();
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader homeHref={currentUserId ? homeHref : null} />
       <TierBoard
         tierlist={view.tierlist}
         ownerLabel={view.ownerLabel}
